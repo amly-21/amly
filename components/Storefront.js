@@ -303,10 +303,6 @@ export default function Storefront({ initialProducts, catalogPage = false, produ
   }
   return (
     <>
-      <div className="announcement">
-        {header.announcement}
-        <span>{header.announcementTag}</span>
-      </div>
       <header className="nav">
         <ActionLink className="wordmark" href={home + "#"} aria-label={header.home}>
           <BrandBadge size={80} />

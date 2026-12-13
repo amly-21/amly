@@ -51,7 +51,6 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
   }
   function positionFor(n) {
     const el = section.current;
-    // Include the announcement bar in the timeline from the first pixel.
     return n * (el.offsetTop + el.offsetHeight - innerHeight);
   }
   function skipFilm() {
