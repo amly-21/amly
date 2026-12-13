@@ -689,8 +689,8 @@ export default function AmlouWorld({
       yaw = 0,
       pitch = 0,
       visible = true,
-      width = 1,
-      height = 1;
+      width = 0,
+      height = 0;
     const down = (e) => {
       dragging = true;
       lastX = e.clientX;
@@ -724,7 +724,9 @@ export default function AmlouWorld({
     const resize = new ResizeObserver(() => {
       width = el.clientWidth;
       height = el.clientHeight;
+      if (!width || !height) return;
       renderer.setSize(width, height);
+      needsFrame = true;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     });
@@ -748,11 +750,17 @@ export default function AmlouWorld({
     let frame,
       last = 0,
       time = 0,
+      needsFrame = true,
       rendered = false,
       currentP = input.current.progress;
     function animate(now) {
       frame = requestAnimationFrame(animate);
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden || !width || !height) return;
+      // Warm up one frame behind the photo, then idle until interaction.
+      if (!needsFrame && !input.current.playing && input.current.progress === 0) {
+        currentP = 0;
+        return;
+      }
       if (now - last < (software ? 32 : 15)) return;
       const dt = Math.min(now - last, 80);
       last = now;
@@ -983,6 +991,7 @@ export default function AmlouWorld({
       if (outro.hideAllHands)
         for (const hand of handGroups) hand.visible = false;
       renderer.render(scene, camera);
+      needsFrame = false;
       if (!rendered) {
         rendered = true;
         inputValue.onFirstFrame?.();

@@ -20,13 +20,13 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
     playRef = useRef(false),
     worldReadyRef = useRef(false),
     visible = useRef(true),
-    manualScroll = useRef(false),
+    manualScroll = useRef(true),
     [progress, setProgress] = useState(0),
     [playing, setPlaying] = useState(false),
     [reduced, setReduced] = useState(false);
-  const [started, setStarted] = useState(false);
   const [worldReady, setWorldReady] = useState(false);
-  const recipeVisible = worldReady && (playing || progress > 0);
+  const recipeVisible = playing || progress > 0;
+  const showWorld = worldReady && recipeVisible;
   function revealWorld() {
     worldReadyRef.current = true;
     setWorldReady(true);
@@ -46,14 +46,13 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
     setProgress(p);
   }
   function play(value) {
-    if (value) setStarted(true);
     playRef.current = value;
     setPlaying(value);
   }
   function positionFor(n) {
     const el = section.current;
-    const nav = document.querySelector(".nav").getBoundingClientRect().height;
-    return el.offsetTop - nav + n * (el.offsetHeight - innerHeight + nav);
+    // Include the announcement bar in the timeline from the first pixel.
+    return n * (el.offsetTop + el.offsetHeight - innerHeight);
   }
   function skipFilm() {
     play(false);
@@ -63,7 +62,6 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
     collection.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
   }
   function seek(n) {
-    setStarted(true);
     manualScroll.current = false;
     play(false);
     update(n);
@@ -80,21 +78,13 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
     const scroll = () => {
       const el = section.current;
       const navRect = document.querySelector(".nav").getBoundingClientRect();
-      const nav = navRect.height;
       el.style.setProperty(
         "--film-header-space",
-        `${Math.max(nav, navRect.bottom)}px`,
+        `${Math.max(navRect.height, navRect.bottom)}px`,
       );
       if (manualScroll.current && !playRef.current) {
-        const next =
-          scrollY <= 1
-            ? 0
-            : (scrollY - el.offsetTop + nav) /
-              (el.offsetHeight - innerHeight + nav);
-        if (!worldReadyRef.current) {
-          if (next <= 0 || next >= 1) return;
-          setStarted(true);
-        }
+        const next = scrollY / Math.max(1, positionFor(1));
+        if (!worldReadyRef.current && next >= 1) return;
         update(next);
       }
     };
@@ -197,7 +187,7 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
       aria-label={film.region}
     >
       <div
-        className={`film-sticky scene-${index}${playing ? " is-playing" : ""}${recipeVisible ? " is-recipe-visible" : ""}`}
+        className={`film-sticky scene-${index}${playing ? " is-playing" : ""}${showWorld ? " is-recipe-visible" : ""}`}
         style={{
           "--film-progress": progress,
           "--scene-progress": progress * 5 - index,
@@ -209,17 +199,15 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
           <div className="world-orbit orbit-two" />
           <div className="film-grain" />
         </div>
-        {started && !worldReady && (playing || progress > 0) && <Activity />}
-        {started && (
-          <AmlouWorld
-            progress={progress}
-            playing={playing}
-            size={size}
-            reduced={reduced}
-            onFirstFrame={revealWorld}
-          />
-        )}
-        <div className="film-product" aria-hidden={recipeVisible}>
+        {!worldReady && recipeVisible && <Activity />}
+        <AmlouWorld
+          progress={progress}
+          playing={playing}
+          size={size}
+          reduced={reduced}
+          onFirstFrame={revealWorld}
+        />
+        <div className="film-product" aria-hidden={showWorld}>
           <Image src="/images/film-mix.webp" alt={film.introPhotoAlt} fill unoptimized preload />
         </div>
         <div className="film-topline">
