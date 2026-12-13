@@ -55,6 +55,13 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
     const nav = document.querySelector(".nav").getBoundingClientRect().height;
     return el.offsetTop - nav + n * (el.offsetHeight - innerHeight + nav);
   }
+  function skipFilm() {
+    play(false);
+    manualScroll.current = false;
+    const collection = document.getElementById("collection");
+    collection.focus({ preventScroll: true });
+    collection.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+  }
   function seek(n) {
     setStarted(true);
     manualScroll.current = false;
@@ -219,9 +226,12 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
           <span>
             <i /> {film.atelier}
           </span>
-          <a href="#collection" onClick={() => play(false)}>
+          <button type="button" className="film-skip" onClick={skipFilm}>
             {film.skip}
-          </a>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M2 2.5v11L11 8zM12 2.5h2v11h-2z" />
+            </svg>
+          </button>
         </div>
         <div className="film-copy" key={recipeVisible ? index : "product"}>
           <div className="film-eyebrow">

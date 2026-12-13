@@ -367,7 +367,7 @@ export default function Storefront({ initialProducts, catalogPage = false, produ
           </div>
         </div>
         </>}
-        <section id="collection" className={productSlug ? "collection section-pad detail-section" : "collection section-pad"}>
+        <section id="collection" tabIndex={-1} className={productSlug ? "collection section-pad detail-section" : "collection section-pad"}>
           {productSlug ? (
             <ActionLink className="detail-back" href="/products/">
               <span aria-hidden="true">{locale === "ar" ? "→" : "←"}</span> {catalog.viewAll}

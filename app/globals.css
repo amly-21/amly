@@ -455,3 +455,28 @@
   .product-pagination>div,.product-pagination>div>span{gap:3px}
   .product-pagination :is(a,strong){min-width:32px;height:36px;padding:0 3px}
 }
+
+.film-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #ffe6b8;
+  border-radius: 999px;
+  background: #f1d39b;
+  color: #321907;
+  box-shadow: 0 3px 14px #20100640;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  white-space: nowrap;
+  transition: background-color .2s;
+}
+.film-skip:hover { background: #fff0cf; }
+.film-skip:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+[dir="rtl"] .film-skip svg { transform: scaleX(-1); }
+@media (max-width: 760px) {
+  .film-topline { top: 8px; }
+  .film-skip { padding: 0 12px; font-size: 12px; gap: 6px; }
+}
