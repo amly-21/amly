@@ -1,0 +1,136 @@
+generator client {
+  provider   = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SizeUnit {
+  G
+  KG
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model LoginRate {
+  key       String   @id
+  attempts  Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model Product {
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  titleFr       String
+  titleAr       String
+  descriptionFr String
+  descriptionAr String
+  status        ProductStatus    @default(DRAFT)
+  featured      Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  images        ProductImage[]
+  variants      ProductVariant[]
+
+  @@index([status, featured, createdAt])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  secureUrl String
+  publicId  String  @unique
+  width     Int
+  height    Int
+  altFr     String
+  altAr     String
+  position  Int
+  primary   Boolean @default(false)
+
+  @@index([productId, position])
+}
+
+model ProductVariant {
+  id             String   @id @default(cuid())
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku            String   @unique
+  sizeValue      Decimal  @db.Decimal(8, 3)
+  sizeUnit       SizeUnit
+  grams          Int
+  price          Decimal  @db.Decimal(10, 2)
+  compareAtPrice Decimal? @db.Decimal(10, 2)
+  stock          Int      @default(0)
+  active         Boolean  @default(true)
+
+  @@unique([productId, grams])
+  @@index([productId, active])
+  @@index([active, stock])
+}
+
+model ImageCleanup {
+  publicId    String   @id
+  productId   String
+  availableAt DateTime
+
+  @@index([availableAt])
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model CustomerOrder {
+  id          String      @id @default(cuid())
+  reference   String      @unique
+  requestId   String      @unique
+  fingerprint String
+  name        String
+  phone       String
+  address     String
+  total       Decimal     @db.Decimal(14, 2)
+  payment     String      @default("COD")
+  status      OrderStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  items       OrderItem[]
+
+  @@index([createdAt, id])
+  @@index([status, createdAt, id])
+}
+
+model OrderItem {
+  orderId   String
+  order     CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variantId String
+  titleFr   String
+  titleAr   String
+  sku       String
+  grams     Int
+  quantity  Int
+  unitPrice Decimal       @db.Decimal(10, 2)
+
+  @@id([orderId, variantId])
+  @@index([variantId])
+}

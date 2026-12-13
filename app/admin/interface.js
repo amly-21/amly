@@ -1,0 +1,221 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { username as usernameSchema } from "../../lib/rules";
+import ProductPagination from "../../components/ProductPagination";
+import Image from "next/image";
+import { ActionLink as Link, Spinner } from "../../components/Loading";
+import { usePathname, useRouter } from "next/navigation";
+import { signIn, signOut } from "next-auth/react";
+import { LanguageSwitcher, useLanguage } from "../../i18n/LanguageProvider";
+import { formatNumber, formatWeight } from "../../i18n/locale";
+
+export function useAdminCopy() {
+  const { locale, t } = useLanguage();
+  return { locale, copy: t.admin, suffix: locale === "ar" ? "Ar" : "Fr" };
+}
+
+export function AdminFailure({ code = "unavailable" }) {
+  const { copy } = useAdminCopy();
+  return <section className="admin-panel"><p role="alert">{copy[code]}</p><Link href="/admin/products/">{copy.back}</Link></section>;
+}
+
+export function AdminHeader() {
+  const { copy } = useAdminCopy();
+  const path = usePathname();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function logout() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await signOut({ callbackUrl: "/admin/login/" });
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  }
+  return <header className="admin-header">
+    <Link className="admin-brand" href="/admin/">{copy.brand}</Link>
+    <nav aria-label={copy.dashboard}>
+      <Link aria-current={path === "/admin/" ? "page" : undefined} href="/admin/">{copy.dashboard}</Link>
+      <Link aria-current={path.startsWith("/admin/products") ? "page" : undefined} href="/admin/products/">{copy.products}</Link>
+      <Link aria-current={path.startsWith("/admin/orders") ? "page" : undefined} href="/admin/orders/">{copy.orders}</Link>
+      <Link href="/">{copy.store}</Link>
+    </nav>
+    <div className="admin-actions">
+      <LanguageSwitcher />
+      <button type="button" onClick={logout} disabled={busy}>{busy ? <Spinner label={copy.working} /> : copy.logout}</button>
+    </div>
+    {failed && <p role="alert">{copy.unavailable}</p>}
+  </header>;
+}
+
+export function Login() {
+  const { copy } = useAdminCopy();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    const data = new FormData(event.currentTarget);
+    try {
+      const result = await signIn("credentials", {
+        identifier: data.get("identifier"), password: data.get("password"), redirect: false, callbackUrl: "/admin/",
+      });
+      if (result?.ok && !result.error) {
+        router.replace("/admin/");
+        router.refresh();
+        return;
+      }
+    } catch {}
+    setFailed(true);
+    setBusy(false);
+  }
+  return <main className="admin-login">
+    <div className="admin-login-nav"><Link href="/">{copy.store}</Link><LanguageSwitcher /></div>
+    <form onSubmit={submit} noValidate className="admin-panel admin-stack">
+      <span className="eyebrow">{copy.brand}</span>
+      <h1>{copy.login}</h1><p>{copy.loginIntro}</p>
+      <label>{copy.identifier}<input name="identifier" type="text" autoCapitalize="none" spellCheck={false} dir="ltr" autoComplete="username" maxLength={254} required /></label>
+      <label>{copy.password}<input name="password" dir="ltr" type="password" autoComplete="current-password" required maxLength={256} /></label>
+      {failed && <p className="admin-error" role="alert">{copy.loginError}</p>}
+      <button className="admin-primary" disabled={busy}>{busy ? <Spinner label={copy.working} /> : copy.signIn}</button>
+    </form>
+  </main>;
+}
+
+function UsernameForm({ initial }) {
+  const { copy } = useAdminCopy();
+  const [value, setValue] = useState(initial);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  async function save(event) {
+    event.preventDefault();
+    if (busy) return;
+    const parsed = usernameSchema.safeParse(value);
+    if (!parsed.success) return setError("usernameFormat");
+    if (parsed.data === initial || !window.confirm(copy.usernameConfirm)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/username/", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: parsed.data }),
+      });
+      if (!response.ok) {
+        setError(({ 400: "usernameFormat", 403: "unauthorized", 409: "usernameTaken" })[response.status] ?? "unavailable");
+        setBusy(false);
+        return;
+      }
+      // Account updates invalidate the previous session version.
+      await signOut({ callbackUrl: "/admin/login/" });
+    } catch {
+      setError("unavailable");
+      setBusy(false);
+    }
+  }
+  return <form onSubmit={save} className="admin-panel admin-stack" noValidate>
+    <h2>{copy.username}</h2>
+    <div className="admin-actions">
+      <input className="username-input" aria-label={copy.username} dir="ltr" autoComplete="username"
+        value={value} onChange={(event) => { setValue(event.target.value); setError(null); }}
+        aria-invalid={error === "usernameFormat" || error === "usernameTaken"}
+        aria-describedby="username-note" disabled={busy} maxLength={32} autoCapitalize="none" spellCheck={false} />
+      <button className="admin-primary" disabled={busy || value.trim().toLowerCase() === initial}>
+        {busy ? <Spinner label={copy.working} /> : copy.usernameSave}
+      </button>
+    </div>
+    <small id="username-note">{copy.usernameFormat}</small>
+    {error && <p role="alert" className="admin-error">{copy[error]}</p>}
+  </form>;
+}
+
+export function Overview({ counts, recent, username }) {
+  const { copy, locale, suffix } = useAdminCopy();
+  return <>
+    <div className="admin-title"><h1>{copy.overview}</h1><div className="admin-actions">
+      <Link className="admin-secondary" href="/admin/orders/">{copy.orders}</Link>
+      <Link className="admin-secondary" href="/admin/products/">{copy.manage}</Link>
+      <Link className="admin-primary" href="/admin/products/new/">{copy.new}</Link>
+    </div></div>
+    <dl className="admin-metrics">
+      {["total", "published", "activeVariants", "low", "out"].map((key, index) =>
+        <div className="admin-panel" key={key}><dt>{copy[key]}</dt><dd><bdi>{formatNumber(locale, counts[index])}</bdi></dd></div>)}
+    </dl>
+    <UsernameForm initial={username} />
+    <section className="admin-panel admin-stack">
+      <h2>{copy.recent}</h2>
+      {!recent.length && <p>{copy.none}</p>}
+      {recent.map((row) => <div className="admin-actions admin-recent" key={row.id}>
+        <strong>{row["title" + suffix]}</strong>
+        <span className="admin-status" data-status={row.status}>{copy[row.status]}</span>
+        <EditLink row={row} />
+      </div>)}
+    </section>
+  </>;
+}
+
+function EditLink({ row }) {
+  const { copy, suffix } = useAdminCopy();
+  return <Link className="admin-secondary" href={`/admin/products/${row.id}/`}
+    aria-label={copy.edit + " " + row["title" + suffix]}>{copy.modify}</Link>;
+}
+
+export function AdminImage({ image, className }) {
+  const { suffix } = useAdminCopy();
+  return <Image className={className} src={image.secureUrl} alt={image["alt" + suffix]}
+    width={image.width} height={image.height} sizes="(max-width: 700px) 45vw, 220px" />;
+}
+
+export function ProductList({ rows, q, filter, page, pages }) {
+  const { copy, suffix, locale } = useAdminCopy();
+  const router = useRouter();
+  const [filtering, startFilter] = useTransition();
+  function filterProducts(event) {
+    event.preventDefault();
+    const params = new URLSearchParams(new FormData(event.currentTarget));
+    params.delete("page");
+    startFilter(() => router.push("/admin/products/?" + params));
+  }
+  const statuses = ["DRAFT", "PUBLISHED", "ARCHIVED"];
+  function pageUrl(number) {
+    const params = new URLSearchParams({ page: String(number) });
+    if (q) params.set("q", q);
+    if (filter) params.set("status", filter);
+    return "/admin/products/?" + params;
+  }
+  return <>
+    <div className="admin-title"><h1>{copy.products}</h1><Link className="admin-primary" href="/admin/products/new/">{copy.new}</Link></div>
+    <section className="admin-panel admin-stack">
+      <form key={JSON.stringify([q, filter])} onSubmit={filterProducts} className="admin-filters" action="/admin/products/">
+        <label>{copy.search}<input name="q" defaultValue={q} maxLength={100} dir="auto" /></label>
+        <label>{copy.statusLabel}<select name="status" defaultValue={filter}>
+          <option value="">{copy.all}</option>
+          {statuses.map((key) => <option key={key} value={key}>{copy[key]}</option>)}
+        </select></label>
+        <button disabled={filtering} className="admin-secondary">{filtering ? <Spinner label={copy.working} /> : copy.filter}</button>
+      </form>
+      {rows.length ? <div className="admin-table-wrap"><table className="admin-table">
+        <thead><tr><th scope="col">{copy.product}</th><th scope="col">{copy.statusLabel}</th><th scope="col">{copy.stock}</th><th scope="col">{copy.actions}</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.id}>
+          <td><Link className="admin-product-link" href={`/admin/products/${row.id}/`}>
+            {row.image && <AdminImage image={row.image} className="admin-thumb" />}
+            <span><strong>{row["title" + suffix]}</strong><small><bdi>{row.slug}</bdi></small></span>
+          </Link></td>
+          <td><span className="admin-status" data-status={row.status}>{copy[row.status]}</span></td>
+          <td>{row.variants.length ? <ul className="admin-stock-list">
+            {row.variants.map(({ id, stock, grams }) => <li key={id} className={stock <= 5 ? "admin-stock-low" : undefined}>
+              <bdi>{formatWeight(locale, grams)}</bdi><span aria-hidden="true">·</span><bdi>{formatNumber(locale, stock)}</bdi>{stock === 0 && <span>{copy.out}</span>}
+            </li>)}
+          </ul> : copy.noActive}</td>
+          <td><EditLink row={row} /></td>
+        </tr>)}</tbody>
+      </table></div> : <p role="status">{copy.none}</p>}
+      <ProductPagination page={page} pages={pages} href={pageUrl} />
+    </section>
+  </>;
+}

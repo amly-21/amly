@@ -1,0 +1,116 @@
+{
+  "header": {
+    "announcement": "Un peu du Maroc, chaque matin.",
+    "announcementTag": "Le goût de l’authentique",
+    "making": "La fabrication",
+    "jars": "Nos bocaux",
+    "ingredients": "Les ingrédients",
+    "ritual": "Le rituel",
+    "origin": "FAIT AU MAROC",
+    "home": "AMLY, accueil",
+    "navigation": "Navigation principale",
+    "menu": "Menu",
+    "close": "Fermer",
+    "language": "Langue",
+    "openCart": "Ouvrir le panier, {count} articles"
+  },
+  "collection": {
+    "eyebrow": "LA COLLECTION",
+    "title": "Un bocal.",
+    "emphasis": "Mille petits bonheurs.",
+    "descriptionStart": "La même recette, plusieurs formats",
+    "descriptionEnd": "de lui faire une place chez vous.",
+    "add": "Ajouter au panier",
+    "marqueeLabel": "Amandes, argan, miel, tout simplement",
+    "marqueeFirst": "LES BONNES CHOSES PRENNENT LE TEMPS",
+    "marqueeSecond": "AMANDES, ARGAN, MIEL"
+  },
+  "ingredients": {
+    "eyebrow": "LE LUXE DE L’ESSENTIEL",
+    "title": "Trois ingrédients.",
+    "emphasis": "Rien à cacher.",
+    "description": "La richesse de l’amlou tient à une rencontre. Celle des amandes, de l’argan et du miel. Chacun apporte sa note. Ensemble, ils font toute la différence.",
+    "signature": "De l’amande au bocal.",
+    "almond": "L’amande grillée",
+    "almondDescription": "La profondeur. Une amande grillée puis broyée pour une texture dense et généreuse.",
+    "oil": "L’huile d’argan",
+    "oilDescription": "Le caractère. Des notes de noisette et une texture soyeuse qui lie le tout.",
+    "honey": "Le miel",
+    "honeyDescription": "La douceur. Une touche délicate qui complète l’amande sans jamais la masquer."
+  },
+  "ritual": {
+    "artLabel": "LE GOÛT DES MATINS TRANQUILLES",
+    "eyebrow": "VOTRE NOUVEAU RITUEL",
+    "title": "Le temps d’une",
+    "emphasis": "tartine.",
+    "description": "Du pain encore chaud. Un thé à la menthe. Une cuillère d’amlou. Il n’en faut pas plus pour être bien.",
+    "suggestion": "À partager avec des baghrir, à glisser dans un yaourt… ou à savourer juste comme ça.",
+    "cta": "Trouver mon bocal",
+    "closingTitle": "Un petit bocal.",
+    "closingEmphasis": "Un grand voyage.",
+    "closingCta": "Inviter le Maroc à ma table"
+  },
+  "footer": {
+    "ingredients": "Amandes, argan, miel.",
+    "tagline": "Le goût des choses simples.",
+    "collection": "La collection",
+    "signature": "Du Maroc, avec amour.",
+    "credit": "Imaginé avec le Maroc au cœur.",
+    "privacy": "Confidentialité",
+    "copyright": "AMLY Moroccan Heritage",
+    "privacyNotice": "Le panier est enregistré dans votre navigateur. Nous enregistrons votre nom, téléphone, adresse et commande pour préparer la livraison."
+  },
+  "cartCopy": {
+    "eyebrow": "LES BONNES CHOSES",
+    "completeTitle": "Merci,",
+    "completeEmphasis": "commande reçue.",
+    "completeDescription": "Conservez cette référence. Vous paierez à la livraison.",
+    "continueVisit": "Continuer la visite",
+    "emptyTitle": "Un peu de bonheur ?",
+    "emptyDescription": "Votre prochain rituel commence par un bocal.",
+    "discover": "Découvrir la collection",
+    "remove": "Retirer",
+    "subtotal": "Sous-total",
+    "shipping": "Paiement à la livraison.",
+    "continueShopping": "Continuer mes découvertes",
+    "order": "Votre commande",
+    "basket": "Votre panier",
+    "close": "Fermer le panier",
+    "increase": "Augmenter la quantité de {name}",
+    "decrease": "Diminuer la quantité de {name}",
+    "limit": "Maximum : 20 bocaux par format.",
+    "added": "{name} ajouté au panier",
+    "checkout": "Passer commande"
+  },
+  "formCopy": {
+    "banner": "Vos coordonnées seront enregistrées pour traiter et livrer votre commande.",
+    "name": "Nom complet",
+    "phone": "Téléphone",
+    "address": "Adresse de livraison",
+    "payment": "Paiement à la livraison",
+    "submit": "Confirmer ma commande",
+    "back": "Revenir au panier",
+    "namePlaceholder": "Votre nom",
+    "addressPlaceholder": "Adresse et ville",
+    "nameRequired": "Saisissez votre nom complet.",
+    "phoneRequired": "Saisissez un numéro de téléphone valide (8 à 15 chiffres).",
+    "addressRequired": "Saisissez votre adresse de livraison."
+  },
+  "products": {
+    "decouverte": {
+      "name": "La Découverte",
+      "note": "Le premier rendez-vous.",
+      "tag": "POUR DÉCOUVRIR"
+    },
+    "signature": {
+      "name": "Le Généreux",
+      "note": "Pour les matins qui durent.",
+      "tag": "L’INCONTOURNABLE"
+    },
+    "famille": {
+      "name": "Le Familial",
+      "note": "Le bonheur se partage.",
+      "tag": "POUR PARTAGER"
+    }
+  }
+}
