@@ -1,5 +1,7 @@
 "use client";
 
+import { useActionDialog } from "../../components/ActionDialog";
+
 import { ActionLink as Link, Spinner } from "../../components/Loading";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -9,6 +11,7 @@ import { useAdminCopy } from "./interface";
 
 function Order({ order }) {
   const router = useRouter();
+  const ask = useActionDialog();
   const { copy, locale, suffix } = useAdminCopy();
   const [saving, setSaving] = useState(false);
   const [refreshing, startRefresh] = useTransition();
@@ -19,8 +22,12 @@ function Order({ order }) {
   async function change() {
     const to = next;
     if (to === order.status) return;
-    if (busy || (to === "CANCELLED" && !window.confirm(copy.cancelWarning))) return;
-    if (order.status === "CANCELLED" && !window.confirm(copy.reopenWarning)) return;
+    if (busy || (to === "CANCELLED" && !await ask({
+      title: copy.cancelOrder, message: copy.cancelWarning, items: [order.reference], accept: copy.cancelOrder, danger: true,
+    }))) return;
+    if (order.status === "CANCELLED" && !await ask({
+      title: copy.reopenOrder, message: copy.reopenWarning, items: [order.reference], accept: copy.reopenOrder,
+    })) return;
     setSaving(true);
     setSaved(null);
     setError(null);
@@ -57,7 +64,7 @@ function Order({ order }) {
       <p dir="auto">{order.address}</p>
     </div>
     <ul>{order.items.map((item) => <li key={item.variantId}>
-      <span>{item["title" + suffix]} · <bdi>{item.sku}</bdi> · <bdi>{formatWeight(locale, item.grams)}</bdi></span>
+      <span>{item["title" + suffix]} · <bdi>{item.sku}</bdi> · <bdi>{formatWeight(locale, item.grams, item.sizeUnit)}</bdi></span>
       <bdi>{item.quantity} × {formatPrice(locale, item.unitPrice)}</bdi>
     </li>)}</ul>
     <div className="admin-actions">

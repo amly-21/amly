@@ -33,3 +33,11 @@ test("numbered navigation includes both ends and current page without duplicates
     }
   }
 });
+
+test("volume and weight filters stay separate across category pages", () => {
+  const honey = { variants: [{ grams: 500, sizeUnit: "G" }] };
+  const oil = { variants: [{ grams: 500, sizeUnit: "ML" }] };
+  assert.deepEqual(productPage([honey, oil], 500, 1).rows, [honey]);
+  assert.deepEqual(productPage([honey, oil], "500ml", 1).rows, [oil]);
+  assert.equal(catalogPageUrl(2, "500ml", "OIL"), "/products/?category=OIL&size=500ml&page=2");
+});

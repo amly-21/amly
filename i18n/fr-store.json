@@ -20,8 +20,16 @@
     "descriptionEnd": "de lui faire une place chez vous.",
     "add": "Ajouter au panier",
     "marqueeLabel": "Amandes, argan, miel, tout simplement",
-    "marqueeFirst": "LES BONNES CHOSES PRENNENT LE TEMPS",
-    "marqueeSecond": "AMANDES, ARGAN, MIEL"
+    "messages": [
+      "Les bonnes choses prennent du temps",
+      "Amandes grillées, huile d’argan et miel",
+      "Du Maroc à votre table",
+      "Une cuillerée d’amlou au réveil",
+      "Goûtez-le sur du pain chaud",
+      "À chacun sa façon de savourer l’amlou",
+      "Un thé à la menthe pour accompagner le tout",
+      "Partagez la dernière tartine"
+    ]
   },
   "ingredients": {
     "eyebrow": "LE LUXE DE L’ESSENTIEL",
@@ -37,7 +45,7 @@
     "honeyDescription": "La douceur. Une touche délicate qui complète l’amande sans jamais la masquer."
   },
   "ritual": {
-    "artLabel": "LE GOÛT DES MATINS TRANQUILLES",
+    "artLabel": "Bol d’amlou garni d’amandes, accompagné de pain et d’un verre de thé à la menthe.",
     "eyebrow": "VOTRE NOUVEAU RITUEL",
     "title": "Le temps d’une",
     "emphasis": "tartine.",
@@ -49,6 +57,7 @@
     "closingCta": "Inviter le Maroc à ma table"
   },
   "footer": {
+    "whatsapp": "Nous contacter sur WhatsApp",
     "ingredients": "Amandes, argan, miel.",
     "tagline": "Le goût des choses simples.",
     "collection": "La collection",

@@ -24,12 +24,13 @@ export default async function ProductsPage({ searchParams }) {
     const rows = await db.product.findMany({
       where, skip: offset, take: pageSize, orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
       select: {
-        id: true, slug: true, titleFr: true, titleAr: true, status: true,
+        id: true, updatedAt: true, slug: true, titleFr: true, titleAr: true, status: true,
         images: { ...productImages, take: 1 },
-        variants: { where: { active: true }, orderBy: { grams: "asc" }, select: { id: true, stock: true, grams: true } },
+        variants: { where: { active: true }, orderBy: { grams: "asc" }, select: { id: true, stock: true, grams: true, sizeUnit: true } },
       },
     });
-    return <ProductList rows={rows.map(({ images, ...row }) => ({ ...row, image: images[0] ? publicImage(images[0]) : null }))}
+    return <ProductList key={JSON.stringify([q, filter, page])} rows={rows.map(({ images, updatedAt, ...row }) => ({
+      ...row, revision: updatedAt.toISOString(), image: images[0] ? publicImage(images[0]) : null }))}
       q={q} filter={filter} page={page} pages={pages} />;
   } catch {
     return <AdminFailure />;

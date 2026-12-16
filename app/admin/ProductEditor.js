@@ -1,16 +1,18 @@
 "use client";
 
+import { useActionDialog } from "../../components/ActionDialog";
+
 import { useId, useEffect, useRef, useState, useTransition } from "react";
 import { ActionLink as Link, Spinner, Activity } from "../../components/Loading";
 import { useRouter } from "next/navigation";
 import { productDefaults } from "../../lib/product-copy";
 import { productErrors, productValues } from "../../lib/product-validation";
 import { imageOrder } from "../../lib/rules";
-import { formatNumber, interpolate } from "../../i18n/locale";
+import { dictionaries, formatNumber, interpolate } from "../../i18n/locale";
 import { AdminImage, useAdminCopy } from "./interface";
 
 const blankVariant = { sku: "", sizeValue: "", sizeUnit: "G", price: "", compareAtPrice: "", stock: 0, active: true };
-const blankProduct = { slug: "", titleFr: "", titleAr: "", descriptionFr: "", descriptionAr: "", featured: false };
+const blankProduct = { category: "AMLOU", slug: "", titleFr: "", titleAr: "", descriptionFr: "", descriptionAr: "", featured: false };
 
 async function request(path, method, value) {
   const response = await fetch("/api/admin/catalog/" + path, {
@@ -92,6 +94,7 @@ function FilePicker({ label, error, ...props }) {
 
 export default function ProductEditor({ initial }) {
   const { copy, locale } = useAdminCopy();
+  const ask = useActionDialog();
   const router = useRouter();
   const [fields, setFields] = useState(() => Object.fromEntries(Object.entries(blankProduct).map(([key, fallback]) => [key, initial?.[key] ?? fallback])));
   const [manual, setManual] = useState(() => {
@@ -215,9 +218,13 @@ export default function ProductEditor({ initial }) {
     });
   }
 
-  function changeStatus(next) {
-    if (next === "ARCHIVED" && !window.confirm(copy.confirmArchive)) return;
-    if (next === "DRAFT" && status === "PUBLISHED" && !window.confirm(copy.confirmUnpublish)) return;
+  async function changeStatus(next) {
+    if (next === "ARCHIVED" && !await ask({
+      title: copy.archive, message: copy.confirmArchive, accept: copy.archive, danger: true,
+    })) return;
+    if (next === "DRAFT" && status === "PUBLISHED" && !await ask({
+      title: copy.unpublish, message: copy.confirmUnpublish, accept: copy.unpublish,
+    })) return;
     perform(async () => {
       const result = await request(path + "status/", "PATCH", { status: next, revision: revision.current });
       revision.current = result.updatedAt;
@@ -265,6 +272,11 @@ export default function ProductEditor({ initial }) {
           {generateButton("slug")}
           {fields.slug && <bdi dir="ltr">/products/{fields.slug}/</bdi>}
         </div>
+        <label>{dictionaries[locale].catalog.category}
+          <select value={fields.category} onChange={(e) => field("category").onChange(e.target.value)}>
+            {Object.entries(dictionaries[locale].catalog.categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
         <label className="admin-check"><input type="checkbox" checked={fields.featured} onChange={(e) => field("featured").onChange(e.target.checked)} />{copy.featured}</label>
       </fieldset>
       <fieldset disabled={busy || !!created} className="admin-panel admin-stack">
@@ -276,6 +288,7 @@ export default function ProductEditor({ initial }) {
             <Field label={copy.size} dir="ltr" required inputMode="decimal" {...variantField(index, "sizeValue")} />
             <label>{copy.unit}<select value={variant.sizeUnit} onChange={(e) => variantField(index, "sizeUnit").onChange(e.target.value)}>
               <option value="G">{locale === "ar" ? "غ" : "g"}</option><option value="KG">{locale === "ar" ? "كغ" : "kg"}</option>
+              <option value="ML">{locale === "ar" ? "مل" : "ml"}</option>
             </select></label>
             <Field label={copy.price} dir="ltr" required inputMode="decimal" {...variantField(index, "price")} />
             <Field label={copy.compare} dir="ltr" inputMode="decimal" {...variantField(index, "compareAtPrice")} />
@@ -284,8 +297,11 @@ export default function ProductEditor({ initial }) {
           <div className="admin-actions">
             <label className="admin-check"><input type="checkbox" checked={variant.active}
               onChange={(e) => variantField(index, "active").onChange(e.target.checked)} />{copy.active}</label>
-            <button className="admin-danger" type="button" disabled={variants.length <= 1} onClick={() => {
-              if (!window.confirm(copy.confirmVariant)) return;
+            <button className="admin-danger" type="button" disabled={variants.length <= 1} onClick={async () => {
+              if (!await ask({
+                title: copy.removeVariant, message: copy.confirmVariant, items: variant.sku ? [variant.sku] : [],
+                accept: copy.removeVariant, danger: true,
+              })) return;
               setServerErrors({});
               setVariants(variants.filter((_, i) => i !== index));
               setKeys(keys.filter((_, i) => i !== index));
@@ -333,6 +349,7 @@ export default function ProductEditor({ initial }) {
 
 function ImageEditor({ path, initial }) {
   const { copy, locale } = useAdminCopy();
+  const ask = useActionDialog();
   const [images, setImages] = useState(initial);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -366,7 +383,9 @@ function ImageEditor({ path, initial }) {
   async function upload(event, id) {
     const files = Array.from(event.currentTarget.files);
     event.currentTarget.value = "";
-    if (!files.length || (id && !window.confirm(copy.confirmReplace))) return;
+    if (!files.length || (id && !await ask({
+      title: copy.replace, message: copy.confirmReplace, items: [files[0].name], accept: copy.replace,
+    }))) return;
     setFileTarget(id);
     if (!id && images.length + files.length > 12) {
       setFeedback("imageCount");
@@ -436,8 +455,11 @@ function ImageEditor({ path, initial }) {
           <button type="button" disabled={index + 1 === images.length} aria-label={copy.down} onClick={() => move(index, 1)}>↓</button>
         </div>
         <FilePicker label={copy.replace} error={fileError(image.id)} disabled={dirty} onChange={(e) => upload(e, image.id)} />
-        <button className="admin-danger admin-fit" type="button" disabled={dirty} onClick={() => {
-          if (window.confirm(copy.confirmImage)) perform(() => request(path + image.id + "/", "DELETE"));
+        <button className="admin-danger admin-fit" type="button" disabled={dirty} onClick={async () => {
+          if (await ask({
+            title: interpolate(copy.image, { number: formatNumber(locale, index + 1) }),
+            message: copy.confirmImage, accept: copy.remove, danger: true,
+          })) perform(() => request(path + image.id + "/", "DELETE"));
         }}>{copy.remove}</button>
       </fieldset>)}
     </div>

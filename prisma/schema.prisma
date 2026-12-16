@@ -15,6 +15,7 @@ enum ProductStatus {
 enum SizeUnit {
   G
   KG
+  ML
 }
 
 model Admin {
@@ -34,7 +35,15 @@ model LoginRate {
   @@index([expiresAt])
 }
 
+enum ProductCategory {
+  AMLOU
+  HONEY
+  OIL
+}
+
 model Product {
+  category      ProductCategory @default(AMLOU)
+  localPhoto    String?
   id            String           @id @default(cuid())
   slug          String           @unique
   titleFr       String
@@ -121,6 +130,7 @@ model CustomerOrder {
 }
 
 model OrderItem {
+  sizeUnit  SizeUnit @default(G)
   orderId   String
   order     CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
   variantId String

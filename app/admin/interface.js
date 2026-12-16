@@ -1,5 +1,7 @@
 "use client";
 
+import { useActionDialog } from "../../components/ActionDialog";
+
 import { useState, useTransition } from "react";
 import { username as usernameSchema } from "../../lib/rules";
 import ProductPagination from "../../components/ProductPagination";
@@ -89,6 +91,7 @@ export function Login() {
 }
 
 function UsernameForm({ initial }) {
+  const ask = useActionDialog();
   const { copy } = useAdminCopy();
   const [value, setValue] = useState(initial);
   const [error, setError] = useState(null);
@@ -98,7 +101,9 @@ function UsernameForm({ initial }) {
     if (busy) return;
     const parsed = usernameSchema.safeParse(value);
     if (!parsed.success) return setError("usernameFormat");
-    if (parsed.data === initial || !window.confirm(copy.usernameConfirm)) return;
+    if (parsed.data === initial || !await ask({
+      title: copy.usernameSave, message: copy.usernameConfirm, items: [parsed.data], accept: copy.usernameSave,
+    })) return;
     setBusy(true);
     setError(null);
     try {
@@ -175,6 +180,47 @@ export function ProductList({ rows, q, filter, page, pages }) {
   const { copy, suffix, locale } = useAdminCopy();
   const router = useRouter();
   const [filtering, startFilter] = useTransition();
+  const [selected, setSelected] = useState([]);
+  const ask = useActionDialog();
+  const [deleting, startDelete] = useTransition();
+  const checked = rows.filter((row) => selected.includes(row.id));
+  const allSelected = checked.length === rows.length;
+  const busy = deleting || filtering;
+
+  async function remove(targets) {
+    const name = (row) => row["title" + suffix] + " (" + row.slug + ")";
+    const title = targets.length === 1 ? copy.deleteProduct : copy.deleteSelected;
+    if (!await ask({
+      title, message: copy.confirmDeleteProducts, items: targets.map(name), accept: copy.remove, danger: true,
+    })) return;
+    startDelete(async () => {
+      try {
+        const response = await fetch("/api/admin/catalog/", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(targets.map(({ id, revision }) => ({ id, revision }))),
+        });
+        if (!response.ok) {
+          const { error, fields } = await response.json();
+          const blocked = new Set(fields?.productIds);
+          const eligible = targets.filter((row) => !blocked.has(row.id));
+          const canReselect = blocked.size > 0 && eligible.length > 0;
+          const reselect = await ask({
+            title, message: copy[error] || copy.unavailable, danger: true,
+            items: targets.filter((row) => blocked.has(row.id)).map(name),
+            accept: canReselect ? copy.selectEligible : null,
+          });
+          if (reselect) setSelected(eligible.map((row) => row.id));
+          return;
+        }
+        setSelected([]);
+        router.refresh();
+      } catch {
+        ask({ title, message: copy.unavailable, danger: true });
+      }
+    });
+  }
+
   function filterProducts(event) {
     event.preventDefault();
     const params = new URLSearchParams(new FormData(event.currentTarget));
@@ -197,22 +243,45 @@ export function ProductList({ rows, q, filter, page, pages }) {
           <option value="">{copy.all}</option>
           {statuses.map((key) => <option key={key} value={key}>{copy[key]}</option>)}
         </select></label>
-        <button disabled={filtering} className="admin-secondary">{filtering ? <Spinner label={copy.working} /> : copy.filter}</button>
+        <button disabled={busy} className="admin-secondary">{filtering ? <Spinner label={copy.working} /> : copy.filter}</button>
       </form>
+      {(checked.length > 0 || deleting) && <div className="admin-actions">
+        <button type="button" className="admin-secondary admin-danger" disabled={busy} onClick={() => remove(checked)}>
+          {deleting ? <Spinner label={copy.working} /> : `${copy.deleteSelected} (${formatNumber(locale, checked.length)})`}
+        </button>
+      </div>}
       {rows.length ? <div className="admin-table-wrap"><table className="admin-table">
-        <thead><tr><th scope="col">{copy.product}</th><th scope="col">{copy.statusLabel}</th><th scope="col">{copy.stock}</th><th scope="col">{copy.actions}</th></tr></thead>
-        <tbody>{rows.map((row) => <tr key={row.id}>
+        <thead><tr>
+          <th scope="col"><input type="checkbox" className="product-select" aria-label={copy.selectPage} title={copy.selectPage}
+            disabled={busy} checked={allSelected}
+            ref={(input) => { if (input) input.indeterminate = checked.length > 0 && !allSelected; }}
+            onChange={(e) => setSelected(e.target.checked ? rows.map((row) => row.id) : [])} /></th>
+          <th scope="col">{copy.product}</th><th scope="col">{copy.statusLabel}</th><th scope="col">{copy.stock}</th><th scope="col">{copy.actions}</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.id} className={selected.includes(row.id) ? "product-selected" : undefined}>
+          <td><input type="checkbox" className="product-select" aria-label={copy.selectProduct + " " + row["title" + suffix]}
+            disabled={busy} checked={selected.includes(row.id)}
+            onChange={(e) => setSelected(e.target.checked ? [...selected, row.id] : selected.filter((id) => id !== row.id))} /></td>
           <td><Link className="admin-product-link" href={`/admin/products/${row.id}/`}>
             {row.image && <AdminImage image={row.image} className="admin-thumb" />}
             <span><strong>{row["title" + suffix]}</strong><small><bdi>{row.slug}</bdi></small></span>
           </Link></td>
           <td><span className="admin-status" data-status={row.status}>{copy[row.status]}</span></td>
           <td>{row.variants.length ? <ul className="admin-stock-list">
-            {row.variants.map(({ id, stock, grams }) => <li key={id} className={stock <= 5 ? "admin-stock-low" : undefined}>
-              <bdi>{formatWeight(locale, grams)}</bdi><span aria-hidden="true">·</span><bdi>{formatNumber(locale, stock)}</bdi>{stock === 0 && <span>{copy.out}</span>}
+            {row.variants.map(({ id, stock, grams, sizeUnit }) => <li key={id} className={stock <= 5 ? "admin-stock-low" : undefined}>
+              <bdi>{formatWeight(locale, grams, sizeUnit)}</bdi><span aria-hidden="true">·</span><bdi>{formatNumber(locale, stock)}</bdi>{stock === 0 && <span>{copy.out}</span>}
             </li>)}
           </ul> : copy.noActive}</td>
-          <td><EditLink row={row} /></td>
+          <td><div className="product-row-actions">
+            <EditLink row={row} />
+            <button className="admin-secondary admin-danger product-delete" type="button" disabled={busy}
+              aria-label={copy.deleteProduct + " " + row["title" + suffix]} title={copy.deleteProduct}
+              onClick={() => remove([row])}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+              </svg>
+            </button>
+          </div></td>
         </tr>)}</tbody>
       </table></div> : <p role="status">{copy.none}</p>}
       <ProductPagination page={page} pages={pages} href={pageUrl} />

@@ -37,7 +37,7 @@ test("guests cannot read private pages or mutate products and images", { skip: !
     assert.equal(page.status, 307);
     assert.equal(page.headers.get("location"), "/admin/login/");
   }
-  for (const [path, method] of [["", "POST"], ["c123456789abcdefghij12345/images/", "POST"],
+  for (const [path, method] of [["", "POST"], ["", "DELETE"], ["c123456789abcdefghij12345/images/", "POST"],
     ["c123456789abcdefghij12345/images/c123456789abcdefghij12345/", "DELETE"]]) {
     const response = await send(api(path), { method, value: {} });
     assert.equal(response.status, 403);

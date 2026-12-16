@@ -1,3 +1,4 @@
+import ActionDialogProvider from "../components/ActionDialog";
 import "@fontsource-variable/noto-sans-arabic";
 import "@fontsource-variable/noto-naskh-arabic";
 import "./globals.css";
@@ -44,7 +45,7 @@ export default function Layout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: restoreLanguage }} />
       </head>
       <body>
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider><ActionDialogProvider>{children}</ActionDialogProvider></LanguageProvider>
       </body>
     </html>
   );

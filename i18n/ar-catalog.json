@@ -1,4 +1,8 @@
 {
+  "expandPhoto": "تكبير الصورة",
+  "category": "الفئة",
+  "allCategories": "كل الفئات",
+  "categories": { "AMLOU": "أملو", "HONEY": "العسل", "OIL": "زيت أركان" },
   "allProducts": "جميع المنتجات",
   "allSizes": "جميع الأحجام",
   "viewAll": "عرض جميع المنتجات",

@@ -1,8 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { id, imageOrder, product, revision, sameOrigin, status } from "../../../../../lib/rules";
+import { id, imageOrder, product, productRemoval, revision, sameOrigin, status } from "../../../../../lib/rules";
 import { currentAdmin } from "../../../../../lib/server/auth";
-import { lockProduct, saveProduct } from "../../../../../lib/server/catalog";
+import { deleteProducts, lockProduct, saveProduct } from "../../../../../lib/server/catalog";
 import { db } from "../../../../../lib/server/db";
 import { apiError, conflict, missing, readJson } from "../../../../../lib/server/http";
 import { deleteImage, listImages, orderImages, saveImage } from "../../../../../lib/server/images";
@@ -19,7 +19,9 @@ async function mutate(request, context) {
     if (path.length > 3 || (productId && !id.safeParse(productId).success)
       || (imageId && !id.safeParse(imageId).success)) throw missing();
     let result;
-    if (request.method === "POST" && !action) {
+    if (request.method === "DELETE" && !path.length) {
+      result = await deleteProducts(await readJson(request, productRemoval));
+    } else if (request.method === "POST" && !action) {
       result = await saveProduct(productId, await readJson(request, product));
     } else if (request.method === "PATCH" && action === "status" && !imageId) {
       const { status: nextStatus, revision: expected } = await readJson(request, z.object({ status, revision }));

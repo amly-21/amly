@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { adminIdentity, cartLines, imageFolder, ownsImage, product, quoteCart, sameOrigin } from "../lib/rules.js";
+import { adminIdentity, cartLines, imageFolder, ownsImage, product, productRemoval, quoteCart, sameOrigin } from "../lib/rules.js";
 import { hashPassword, verifyPassword } from "../lib/password.js";
 
 const variantId = "c123456789abcdefghij12345";
@@ -72,4 +72,15 @@ test("cleanup refuses an unrelated asset and skips a currently attached asset", 
   } } };
   assert.equal(await purgeImage({}, { productId: otherId, publicId }), false);
   assert.equal(await purgeImage(db, { productId: variantId, publicId }), false);
+});
+
+test("product removal accepts only distinct, versioned selections up to one page", () => {
+  const rows = Array.from({ length: 13 }, (_, index) => ({
+    id: variantId + index, revision: "2026-12-15T00:00:00.000Z",
+  }));
+  assert.ok(productRemoval.safeParse(rows.slice(0, 1)).success);
+  assert.ok(productRemoval.safeParse(rows.slice(0, 12)).success);
+  for (const invalid of [[], rows, [rows[0], rows[0]], [{ id: variantId }], [{ ...rows[0], id: "bad" }]]) {
+    assert.equal(productRemoval.safeParse(invalid).success, false);
+  }
 });

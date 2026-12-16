@@ -23,7 +23,8 @@ export function formatNumber(locale, number) {
   return numberFormats[locale].format(number);
 }
 
-export function formatWeight(locale, grams) {
+export function formatWeight(locale, grams, unit) {
+  if (unit === "ML") return `${formatNumber(locale, grams)} ${locale === "ar" ? "مل" : "ml"}`;
   const { kilogram, gram } = dictionaries[locale].film.packaging;
   return grams >= 1000 && grams % 1000 === 0
     ? `${formatNumber(locale, grams / 1000)} ${kilogram}`

@@ -1,3 +1,4 @@
+import { addProducts } from "./products.mjs";
 import "dotenv/config";
 import { createPrisma } from "../lib/prisma.js";
 import fr from "../i18n/fr-store.json" with { type: "json" };
@@ -40,6 +41,7 @@ try {
         },
       });
     }
+    await addProducts(db);
     console.log("Amlou catalog seed complete.");
   }
 } catch (error) {

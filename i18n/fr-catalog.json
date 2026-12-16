@@ -1,4 +1,8 @@
 {
+  "expandPhoto": "Agrandir la photo",
+  "category": "Catégorie",
+  "allCategories": "Toutes les catégories",
+  "categories": { "AMLOU": "Amlou", "HONEY": "Miel", "OIL": "Huile d’argan" },
   "allProducts": "Tous les produits",
   "allSizes": "Tous les formats",
   "viewAll": "Voir tous les produits",

@@ -85,3 +85,9 @@
 .admin-shell .admin-error[role="alert"]{border-inline-start:4px solid #b42318;padding:.65rem 1rem;background:#fff1eb;border-radius:.25rem}
 .admin-language-fields,.admin-variant-grid{align-items:start}
 .admin-shell .username-input{max-width:24rem}
+
+.product-select{width:1.15rem;height:1.15rem;cursor:pointer;vertical-align:middle}
+.admin-table .product-selected{background:#f9edda}
+.product-row-actions{display:flex;gap:.5rem;align-items:center}
+.admin-secondary.product-delete{padding:.5rem;width:2.65rem;border-color:#892e2855}
+.product-delete:is(:hover,:focus-visible){background:#892e28;color:white}
