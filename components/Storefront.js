@@ -1,13 +1,17 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
+import WhatsAppIcon from "./WhatsAppIcon";
+import { whatsappUrl } from "../lib/whatsapp";
+import CatalogToolbar from "./CatalogToolbar";
 import ProductPagination from "./ProductPagination";
 import { catalogPageUrl, productPage, sizeKey } from "../lib/pagination";
 import Image from "next/image";
 import { phone } from "../lib/order-rules";
 import { cartLimit } from "../lib/rules";
-import IngredientFilm from "./IngredientFilm";
-import { ActionLink, Spinner } from "./Loading";
+import { FavoriteButton, ProductPhoto, cloudinaryLoader } from "./ProductPreview";
+import HomePage from "./HomePage";
+import { ActionLink, Activity, Spinner } from "./Loading";
 import BrandBadge from "./BrandBadge";
 import MiniJar from "./MiniJar";
 import { LanguageSwitcher, useLanguage } from "../i18n/LanguageProvider";
@@ -18,52 +22,12 @@ import {
   interpolate,
 } from "../i18n/locale";
 const jarColors = ["sand", "sage", "rose"];
-const previewSizes = [250, 500, 1000];
+
 const legacySizes = new Map([
   ["decouverte", 250],
   ["signature", 500],
   ["famille", 1000],
 ]);
-
-function cloudinaryLoader({ src, width }) {
-  return src.replace(
-    "/image/upload/",
-    `/image/upload/c_limit,w_${width},f_auto,q_auto/`,
-  );
-}
-
-function ProductPhoto({ image, suffix, large = false }) {
-  const { t } = useLanguage();
-  const [loaded, setLoaded] = useState(null);
-  return (
-    <>
-      {loaded !== image.secureUrl && (
-        <div className="amly-photo-loading">
-          <Spinner label={t.catalog.loading} />
-        </div>
-      )}
-      <Image
-        loader={cloudinaryLoader}
-        onLoad={() => setLoaded(image.secureUrl)}
-        onError={() => setLoaded(image.secureUrl)}
-        className={
-          image.height > image.width * 1.6
-            ? "catalog-photo original-photo"
-            : "catalog-photo"
-        }
-        src={image.secureUrl}
-        width={image.width}
-        height={image.height}
-        sizes={
-          large
-            ? "(max-width: 760px) 90vw, 48vw"
-            : "(max-width: 760px) 90vw, 33vw"
-        }
-        alt={image["alt" + suffix]}
-      />
-    </>
-  );
-}
 
 function normalizeCart(items) {
   if (!Array.isArray(items)) return [];
@@ -126,17 +90,17 @@ function Almond({ className = "" }) {
   );
 }
 export default function Storefront({
+  children = null,
   initialProducts,
   catalogPage = false,
-  productSlug,
-  initialGrams,
+  productSlug = undefined,
+  initialGrams = undefined,
 }) {
   const { locale, t } = useLanguage();
   const {
     header,
     collection,
-    ingredients,
-    ritual,
+
     footer,
     cartCopy,
     formCopy,
@@ -190,30 +154,37 @@ export default function Storefront({
   const activeSize = listing
     ? (catalogSizes.find((key) => String(key) === params.get("size")) ?? null)
     : null;
+  const sort = listing && ["asc", "desc"].includes(params.get("sort"))
+    ? params.get("sort") : "";
+  function listingVariant(product) {
+    const variants = product.variants;
+    if (activeSize !== null)
+      return variants.find((item) => sizeKey(item) === activeSize);
+    return variants.find((item) => item.id === selection[product.id])
+      ?? variants.find((item) => item.stock > 0) ?? variants[0];
+  }
+  const sorted = sort ? [...filtered].sort((a,b) => {
+    const left = listingVariant(a)?.price;
+    const right = listingVariant(b)?.price;
+    if (left == null || right == null) return Number(left == null) - Number(right == null);
+    return sort === "asc" ? left - right : right - left;
+  }) : filtered;
   const result = listing
-    ? productPage(filtered, activeSize, params.get("page"))
+    ? productPage(sorted, activeSize, params.get("page"))
     : null;
   const displayedProducts = result
     ? result.rows
     : catalogPage
       ? catalogProducts
       : catalogProducts.slice(0, 3);
+  const [changingPage, startPageChange] = useTransition();
   function navigateCatalog(url) {
     if (url !== window.location.pathname + window.location.search)
-      window.history.pushState(null, "", url);
+      startPageChange(() => window.history.pushState(null, "", url));
     document.getElementById("collection")?.scrollIntoView({ block: "start" });
   }
-  const home = catalogPage ? "/" : "";
-  const preferred = previewSizes.filter((size) => catalogSizes.includes(size));
-  const storySizes = [
-    ...preferred,
-    ...catalogSizes.filter(
-      (size) => typeof size === "number" && !preferred.includes(size),
-    ),
-  ].slice(0, 3);
-  const formats = (
-    storySizes.length ? storySizes.sort((a, b) => a - b) : previewSizes
-  ).map((size) => ({ id: size, size }));
+  const home = children || catalogPage ? "/" : "";
+  const homepage = !children && !catalogPage;
 
   async function refreshCatalog() {
     const request = ++catalogRequest.current;
@@ -236,8 +207,7 @@ export default function Storefront({
     stock > 0
       ? interpolate(catalog.stock, { stock: formatNumber(locale, stock) })
       : catalog.soldOut;
-  const [size, setSize] = useState(250),
-    [cart, setCart] = useState([]),
+  const [cart, setCart] = useState([]),
     [ready, setReady] = useState(false),
     [notice, setNotice] = useState(null),
     [checkout, setCheckout] = useState(false),
@@ -453,7 +423,7 @@ export default function Storefront({
   }
   return (
     <>
-      <header className="nav">
+      <header className="nav home-nav">
         <ActionLink
           className="wordmark"
           href={home + "#"}
@@ -466,27 +436,22 @@ export default function Storefront({
           className={menu ? "nav-links active" : "nav-links"}
         >
           <ActionLink
-            href={home + "#fabrication"}
+            href={homepage ? "#" : "/"}
+            aria-current={homepage ? "page" : undefined}
             onClick={() => setMenu(false)}
           >
-            {header.making}
+            {t.home.homeLink}
           </ActionLink>
-          <ActionLink
-            href="/products/"
-            aria-current={catalogPage ? "page" : undefined}
-            onClick={() => setMenu(false)}
-          >
-            {header.jars}
-          </ActionLink>
-          <ActionLink
-            href={home + "#ingredients"}
-            onClick={() => setMenu(false)}
-          >
-            {header.ingredients}
-          </ActionLink>
-          <ActionLink href={home + "#rituel"} onClick={() => setMenu(false)}>
-            {header.ritual}
-          </ActionLink>
+          {["/products/", home + "#fabrication", "/contact/"].map((href, index) => (
+            <ActionLink
+              key={href}
+              href={href}
+              aria-current={(catalogPage && index === 0) || (children && index === 2) ? "page" : undefined}
+              onClick={() => setMenu(false)}
+            >
+              {t.home.nav[index]}
+            </ActionLink>
+          ))}
         </nav>
         <div className="nav-actions">
           <LanguageSwitcher />
@@ -500,7 +465,7 @@ export default function Storefront({
             })}
           >
             <Bag />
-            <span className="cart-count">{formatNumber(locale, count)}</span>
+            {count > 0 && <span className="cart-count">{formatNumber(locale, count)}</span>}
           </button>
           <button
             className="menu-toggle"
@@ -513,35 +478,15 @@ export default function Storefront({
         </div>
       </header>
       <main>
-        {!catalogPage && (
-          <>
-            <IngredientFilm
-              size={
-                formats.some((format) => format.size === size)
-                  ? size
-                  : formats[0].size
-              }
-              onSizeChange={setSize}
-              products={formats}
-            />
-            <div className="marquee" role="group" aria-label={collection.marqueeLabel}>
-              <div className="marquee-track">
-                {[0, 1].map((copy) => (
-                  <div className="marquee-group" key={copy} aria-hidden={copy === 1}>
-                    {collection.messages.map((message) => (
-                      <span key={message}>{message}</span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
+        {children ?? (homepage ? (
+          <HomePage products={products} add={add}
+            retry={refreshCatalog} loading={loadingCatalog} />
+        ) : (
         <section
           id="collection"
           tabIndex={-1}
           className={
-            productSlug
+            listing ? "shop-listing home-store" : productSlug
               ? "collection section-pad detail-section"
               : "collection section-pad"
           }
@@ -551,79 +496,15 @@ export default function Storefront({
               <span aria-hidden="true">{locale === "ar" ? "→" : "←"}</span>{" "}
               {catalog.viewAll}
             </ActionLink>
-          ) : catalogPage ? (
-            <div className="catalog-heading">
-              <div className="eyebrow">{collection.eyebrow}</div>
-              <h1>{catalog.allProducts}</h1>
-              {!!categories.length && (
-                <div
-                  className="size-filters"
-                  role="group"
-                  aria-label={catalog.category}
-                >
-                  {[null, ...categories].map((key) => (
-                    <button
-                      key={key ?? "all"}
-                      type="button"
-                      aria-pressed={category === key}
-                      onClick={() =>
-                        navigateCatalog(catalogPageUrl(1, null, key))
-                      }
-                    >
-                      {key ? catalog.categories[key] : catalog.allCategories}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {!!catalogSizes.length && (
-                <div
-                  className="size-filters"
-                  role="group"
-                  aria-label={catalog.size}
-                >
-                  {[null, ...catalogSizes].map((grams) => (
-                    <button
-                      key={grams ?? "all"}
-                      type="button"
-                      aria-pressed={activeSize === grams}
-                      onClick={() =>
-                        navigateCatalog(catalogPageUrl(1, grams, category))
-                      }
-                    >
-                      {grams === null ? (
-                        catalog.allSizes
-                      ) : (
-                        <bdi>
-                          {formatWeight(
-                            locale,
-                            sizes.get(grams).grams,
-                            sizes.get(grams).sizeUnit,
-                          )}
-                        </bdi>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
           ) : (
-            <div className="section-head">
-              <div>
-                <div className="eyebrow">{collection.eyebrow}</div>
-                <h2>
-                  {collection.title} <em>{collection.emphasis}</em>
-                </h2>
-              </div>
-              <p>
-                {collection.descriptionStart}
-                <br />
-                {collection.descriptionEnd}
-                <br />
-                <ActionLink className="catalog-link" href="/products/">
-                  {catalog.viewAll}
-                </ActionLink>
-              </p>
-            </div>
+            <CatalogToolbar
+              categories={categories}
+              category={category}
+              sizes={catalogSizes.map((key) => ({ ...sizes.get(key), key }))}
+              activeSize={activeSize}
+              sort={sort}
+              navigate={navigateCatalog}
+            />
           )}
           {!products && (
             <div className="catalog-message" role="status">
@@ -646,22 +527,23 @@ export default function Storefront({
               {catalog.empty}
             </p>
           )}
-          <div className={productSlug ? "detail-layout" : "product-grid"}>
+          {changingPage && <Activity />}
+          <div
+            className={productSlug ? "detail-layout" : "product-grid"}
+            aria-busy={changingPage || loadingCatalog}
+            key={listing ? params.toString() : productSlug}
+          >
             {displayedProducts.map((p, i) => {
               if (productSlug && productSlug !== p.slug) return null;
               const selected = p.variants.find(
                 (item) => item.id === selection[p.id],
               );
-              const variant = detail
+              const variant = listing ? listingVariant(p) : detail
                 ? (selected ??
                   p.variants.find((item) => item.grams === initialGrams) ??
                   p.variants.find((item) => item.stock > 0) ??
                   p.variants[0])
-                : activeSize !== null
-                  ? p.variants.find((item) => sizeKey(item) === activeSize)
-                  : p.variants.length === 1
-                    ? p.variants[0]
-                    : selected;
+                : p.variants.length === 1 ? p.variants[0] : selected;
               if (activeSize !== null && !variant) return null;
               const display = variant ?? p.variants[0];
               const photo =
@@ -725,6 +607,7 @@ export default function Storefront({
                         </span>
                       )}
                     </Media>
+                    {listing && <FavoriteButton product={p} title={title} />}
                     {photo && (
                       <button
                         type="button"
@@ -949,175 +832,53 @@ export default function Storefront({
                     </div>
                   </article>
                 );
-              return (
-                <article className="product" key={p.id}>
-                  {gallery}
-                  <div className="product-info">
-                    <div>
-                      <h3>
-                        <ActionLink href={href}>{title}</ActionLink>
-                      </h3>
-                      <p>{p["description" + suffix]}</p>
+              if (listing) {
+                const money = (amount) => formatPrice(locale, amount)
+                  .replace(t.film.packaging.currency, catalog.currency);
+                return (
+                  <article className="product home-pick" key={p.id}>
+                    {gallery}
+                    <div className="shop-summary">
+                      <h3><ActionLink href={href}>{title}</ActionLink></h3>
+                      {variant && <div aria-live="polite">
+                        {variant.compareAtPrice != null && <del><bdi>{money(variant.compareAtPrice)}</bdi></del>}
+                        <bdi>{money(variant.price)}</bdi>
+                      </div>}
                     </div>
-                    {price}
-                  </div>
-                  {activeSize === null && !!p.variants.length && (
-                    <label className="catalog-size">
-                      {catalog.size}
-                      <select
-                        value={variant?.id ?? ""}
-                        onChange={(event) =>
-                          setSelection((old) => ({
-                            ...old,
-                            [p.id]: event.target.value,
-                          }))
-                        }
-                      >
-                        {!!(p.variants.length > 1) && (
-                          <option value="">{catalog.size}</option>
-                        )}
-                        {p.variants.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {formatWeight(locale, item.grams, item.sizeUnit)} ·{" "}
-                            {formatPrice(locale, item.price)} ·{" "}
-                            {stockText(item.stock)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  <p className="catalog-stock">
-                    {variant
-                      ? stockText(variant.stock)
-                      : !display
-                        ? catalog.soldOut
-                        : ""}
-                  </p>
-                  <button
-                    className="product-add"
-                    onClick={() => add(variant?.id)}
-                    disabled={!variant?.stock}
-                  >
-                    {collection.add} <span>+</span>
-                  </button>
-                </article>
-              );
+                    <div className="shop-variants" role="group" aria-label={catalog.size + " · " + title}>
+                      {p.variants.map((item) => (
+                        <button type="button" key={item.id}
+                          aria-pressed={item.id === variant?.id}
+                          title={stockText(item.stock)}
+                          disabled={activeSize !== null && sizeKey(item) !== activeSize}
+                          onClick={() => setSelection((old) => ({...old, [p.id]:item.id}))}>
+                          <bdi>{formatWeight(locale,item.grams,item.sizeUnit)}</bdi>
+                        </button>
+                      ))}
+                    </div>
+                    <button type="button" className="shop-add home-btn"
+                      disabled={!variant?.stock}
+                      onClick={() => add(variant.id)}>
+                      <Bag size={20} />
+                      {variant?.stock ? collection.add : catalog.soldOut}
+                    </button>
+                  </article>
+                );
+              }
+              return null;
             })}
           </div>
           {result && (
             <ProductPagination
               page={result.page}
               pages={result.pages}
-              href={(page) => catalogPageUrl(page, activeSize, category)}
+              href={(page) => catalogPageUrl(page, activeSize, category, sort)}
               navigate={navigateCatalog}
             />
           )}
           {!productSlug && <p className="demo-note">{formCopy.payment}</p>}
         </section>
-        {!catalogPage && (
-          <>
-            <section id="ingredients" className="ingredients section-pad">
-              <div className="ingredient-intro">
-                <div className="eyebrow">{ingredients.eyebrow}</div>
-                <h2>
-                  {ingredients.title}
-                  <br />
-                  <em>{ingredients.emphasis}</em>
-                </h2>
-                <p>{ingredients.description}</p>
-                <div className="ingredient-signature">
-                  {ingredients.signature}
-                </div>
-              </div>
-              <div className="ingredient-list">
-                <article>
-                  <div className="ingredient-icon almond-icon">
-                    <Almond />
-                  </div>
-                  <div>
-                    <h3>{ingredients.almond}</h3>
-                    <p>{ingredients.almondDescription}</p>
-                  </div>
-                  <span>01</span>
-                </article>
-                <article>
-                  <div className="ingredient-icon oil-icon">
-                    <svg viewBox="0 0 90 100" fill="none" aria-hidden="true">
-                      <path
-                        d="M45 10C41 33 19 47 19 65a26 26 0 0 0 52 0C71 47 49 33 45 10Z"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      />
-                      <path
-                        d="M31 64c0 9 4 14 11 16"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3>{ingredients.oil}</h3>
-                    <p>{ingredients.oilDescription}</p>
-                  </div>
-                  <span>02</span>
-                </article>
-                <article>
-                  <div className="ingredient-icon honey-icon">
-                    <svg
-                      viewBox="0 0 90 100"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      aria-hidden="true"
-                    >
-                      <path d="m45 13 20 12v24L45 61 25 49V25L45 13Zm0 48v24M25 49 5 61v24l20 12 20-12 20 12 20-12V61L65 49" />
-                      <path d="m45 61 20 12 20-12M25 49v24L5 85m20-12 20 12m20-12v24" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3>{ingredients.honey}</h3>
-                    <p>{ingredients.honeyDescription}</p>
-                  </div>
-                  <span>03</span>
-                </article>
-              </div>
-            </section>
-            <section id="rituel" className="ritual">
-              <Image
-                className="ritual-art"
-                src="/images/ritual-mint-tea.png"
-                alt={ritual.artLabel}
-                width={1672}
-                height={941}
-                sizes="(max-width: 1050px) 100vw, 54vw"
-              />
-              <div className="ritual-copy">
-                <div className="eyebrow">{ritual.eyebrow}</div>
-                <h2>
-                  {ritual.title}
-                  <br />
-                  <em>{ritual.emphasis}</em>
-                </h2>
-                <p>{ritual.description}</p>
-                <p>{ritual.suggestion}</p>
-                <ActionLink className="text-link" href="#collection">
-                  {ritual.cta} <span>+</span>
-                </ActionLink>
-              </div>
-            </section>
-            <section className="closing">
-              <span aria-hidden="true">{t.film.packaging.brand}</span>
-              <h2>
-                {ritual.closingTitle}
-                <br />
-                <em>{ritual.closingEmphasis}</em>
-              </h2>
-              <ActionLink className="button light" href="#collection">
-                {ritual.closingCta} <Bag size={18} />
-              </ActionLink>
-            </section>
-          </>
-        )}
+        ))}
       </main>
       <footer>
         <div className="footer-main">
@@ -1135,6 +896,8 @@ export default function Storefront({
               {header.ingredients}
             </ActionLink>
             <ActionLink href={home + "#rituel"}>{header.ritual}</ActionLink>
+            <ActionLink href="/contact/">{t.contact.label}</ActionLink>
+            <ActionLink href={catalogPage ? "/contact/#faq" : "#faq"}>{t.contact.faq}</ActionLink>
           </div>
           <span className="footer-ar">{footer.signature}</span>
         </div>
@@ -1148,21 +911,16 @@ export default function Storefront({
           </button>
         </div>
       </footer>
-      <a
+      {catalogPage && <a
         className="whatsapp-contact"
-        href="https://wa.me/212614434114"
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={footer.whatsapp}
         title={footer.whatsapp}
       >
-        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-          <path fill="none" stroke="currentColor" strokeWidth="2.2"
-            d="M4 28l1.8-6.2A12 12 0 1 1 10 26.3Z" />
-          <path fill="currentColor"
-            d="M12 9c.5 0 .7.2.9.7l1.3 3.1c.2.5-.1.9-.5 1.4l-.8 1c-.2.3-.1.5.1.8a11 11 0 0 0 5 4c.4.2.6.1.9-.2l1.5-1.8c.2-.3.5-.4.9-.2l3 1.5c.4.2.5.4.4.9-.2 2.2-2.3 3.5-4.5 3.1-4.6-.9-8.6-4.4-10.7-8.3-1.2-2.3-.6-4.5.9-5.7.4-.3 1-.3 1.6-.3Z" />
-        </svg>
-      </a>
+        <WhatsAppIcon />
+      </a>}
       <div className="toast" role="status" aria-live="polite">
         {notice && (
           <span>
@@ -1229,7 +987,8 @@ export default function Storefront({
           if (e.target === drawer.current) closeCart();
         }}
       >
-        <div className="drawer-content">
+        {(loadingCatalog || checking) && <div className="amly-progress" aria-hidden="true" />}
+        <div className="drawer-content" aria-busy={loadingCatalog || checking}>
           <div className="drawer-head">
             <div>
               <span className="eyebrow">{cartCopy.eyebrow}</span>

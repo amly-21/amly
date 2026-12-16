@@ -1,4 +1,11 @@
 {
+  "subtitle": "Du terroir marocain à votre table",
+  "all": "Tous",
+  "sort": "Trier par",
+  "asc": "Prix croissant",
+  "desc": "Prix décroissant",
+  "format": "Format",
+  "currency": "DH",
   "expandPhoto": "Agrandir la photo",
   "category": "Catégorie",
   "allCategories": "Toutes les catégories",

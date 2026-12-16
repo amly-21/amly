@@ -120,7 +120,8 @@ export default function AmlouWorld({
         studio.add(panel);
       });
       const pm = new T.PMREMGenerator(renderer);
-      environment = pm.fromScene(studio, 0.07);
+      // At 256px per face this blur fits PMREM’s 20-sample limit.
+      environment = pm.fromScene(studio, 0.04);
       scene.environment = environment.texture;
       pm.dispose();
       studio.traverse((o) => {
@@ -835,7 +836,7 @@ export default function AmlouWorld({
         m.rotation.set(a, q * 6 + time * 0.12, a * 0.5);
         m.scale.setScalar((0.23 + (i % 3) * 0.05) * (1 - gather));
       });
-      chips.forEach(({ m, d, s, a, scale }, i) => {
+      chips.forEach(({ m, d, s, a, scale }) => {
         m.visible = q > 0.125 && q < 0.215;
         const expansion = shatter * s * (1 - gather);
         m.position.set(

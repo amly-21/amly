@@ -1,4 +1,10 @@
 {
+  "notFound": {
+    "title": "404 — Page introuvable | AMLY",
+    "heading": "Page introuvable",
+    "description": "Cette page a été déplacée ou le lien n’est plus valide.",
+    "back": "Retour à l’accueil"
+  },
   "header": {
     "making": "La fabrication",
     "jars": "Nos bocaux",
@@ -119,5 +125,102 @@
       "note": "Le bonheur se partage.",
       "tag": "POUR PARTAGER"
     }
+  },
+  "contact": {
+    "opening": "Ouverture de WhatsApp…",
+    "label": "Contact",
+    "title": "Contact et FAQ — AMLY",
+    "description": "Contactez AMLY sur WhatsApp pour toute question sur nos produits, vos commandes ou la livraison.",
+    "start": "On vous",
+    "end": "écoute.",
+    "direct": "Écrire sur WhatsApp",
+    "heading": "Envoyez-nous un message",
+    "submit": "Continuer sur WhatsApp",
+    "note": "WhatsApp s’ouvrira avec votre message préparé. Vous pourrez le relire avant de l’envoyer.",
+    "choose": "Choisissez un sujet",
+    "optional": "facultatif",
+    "faq": "FAQ",
+    "question": "Vous avez des questions ?",
+    "lead": "Nous avons",
+    "highlight": "les réponses.",
+    "intro": "Retrouvez les réponses aux questions les plus fréquentes sur nos produits, vos commandes et la livraison.",
+    "more": "Vous n’avez pas trouvé votre réponse ?",
+    "write": "Écrivez-nous sur WhatsApp",
+    "labels": {
+      "name": "Nom complet",
+      "phone": "Numéro de téléphone",
+      "email": "Adresse e-mail",
+      "subject": "Sujet",
+      "reference": "Référence de commande",
+      "message": "Votre message"
+    },
+    "errors": {
+      "name": "Indiquez votre nom complet (2 à 100 caractères).",
+      "phone": "Indiquez un numéro marocain valide, par exemple 06 12 34 56 78.",
+      "email": "Vérifiez votre adresse e-mail.",
+      "subject": "Choisissez un sujet.",
+      "reference": "La référence est limitée à 50 caractères.",
+      "message": "Votre message doit contenir entre 10 et 1 000 caractères."
+    },
+    "subjects": {
+      "product": "Informations sur les produits",
+      "tracking": "Suivi de commande",
+      "delivery": "Informations sur la livraison",
+      "change": "Modification de commande",
+      "complaint": "Réclamation",
+      "wholesale": "Vente en gros et partenariats",
+      "other": "Autre"
+    },
+    "chat": {
+      "greeting": "Bonjour AMLY 👋",
+      "intro": "Je souhaite vous contacter concernant ma demande.",
+      "fields": {
+        "name": "Nom complet :",
+        "phone": "Téléphone :",
+        "email": "E-mail :",
+        "subject": "Sujet :",
+        "reference": "Commande :",
+        "message": "Message :"
+      },
+      "thanks": "Merci beaucoup !"
+    },
+    "items": [
+      [
+        "Quels sont les ingrédients de votre amlou ?",
+        "Notre amlou est préparé à partir d’amandes grillées, d’huile d’argan alimentaire et de miel."
+      ],
+      [
+        "Comment passer une commande ?",
+        "Choisissez votre produit, sélectionnez le format souhaité, ajoutez-le à votre panier et renseignez vos coordonnées de livraison pour finaliser votre commande."
+      ],
+      [
+        "Comment puis-je payer ma commande ?",
+        "Le paiement s’effectue à la livraison, directement auprès du livreur lors de la réception de votre commande."
+      ],
+      [
+        "Quels sont les délais de livraison ?",
+        "Les délais varient selon votre ville et votre localisation. Contactez-nous sur WhatsApp pour obtenir une estimation."
+      ],
+      [
+        "Comment suivre ma commande ?",
+        "Contactez-nous sur WhatsApp en indiquant votre numéro de commande afin de connaître son état d’avancement."
+      ],
+      [
+        "Puis-je modifier ou annuler ma commande ?",
+        "Contactez-nous dès que possible sur WhatsApp. Nous vérifierons si votre commande peut encore être modifiée ou annulée."
+      ],
+      [
+        "Comment conserver mon amlou ?",
+        "Refermez soigneusement le bocal après chaque utilisation et respectez les indications de conservation figurant sur l’étiquette."
+      ],
+      [
+        "Proposez-vous des commandes en gros ?",
+        "Pour toute demande de commande en gros ou de partenariat, contactez-nous directement via notre formulaire ou WhatsApp."
+      ],
+      [
+        "Puis-je commander plusieurs formats du même produit ?",
+        "Oui. Ajoutez le premier format au panier, puis sélectionnez et ajoutez le second. Vous pouvez ajuster la quantité de chaque format dans le panier avant de confirmer votre commande."
+      ]
+    ]
   }
 }

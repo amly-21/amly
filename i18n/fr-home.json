@@ -1,0 +1,40 @@
+{
+  "homeLink": "Accueil",
+  "nav": ["Nos produits", "Préparation", "Contact"],
+  "title": "Amlou et miel naturel",
+  "emphasis": "du cœur du Maroc",
+  "intro": "Des ingrédients marocains soigneusement choisis et des recettes traditionnelles, de notre table à la vôtre.",
+  "shop": "Acheter",
+  "explore": "Nos secrets",
+  "service": [
+    "Fabriqué au Maroc",
+    "Paiement à la livraison",
+    "Livraison",
+    "Aide sur WhatsApp"
+  ],
+  "pairTitle": "Les accords gourmands",
+  "pairings": [
+    ["Amlou aux amandes", "avec du baghrir chaud"],
+    ["Miel de thym", "avec un thé à la menthe"],
+    ["Miel d’euphorbe", "avec du fromage frais"]
+  ],
+  "pairLink": "Découvrez nos produits",
+  "discover": "Découvrez nos produits",
+  "selection": "Une sélection de saveurs du terroir marocain",
+  "favorites": "Nos coups de cœur",
+  "picks": "Des spécialités préparées avec soin pour votre table",
+  "save": "Ajouter aux favoris",
+  "why": "Pourquoi choisir AMLY ?",
+  "whyText": "Le soin du détail, du choix des ingrédients à votre table",
+  "values": [
+    ["Ingrédients naturels", "Amandes, miel et huile d’argan"],
+    ["Qualité", "Du mélange à la mise en pot"],
+    ["Savoir-faire marocain", "Des recettes de tradition"],
+    ["Livraison à domicile", "Paiement à la réception"]
+  ],
+  "preparation": "Secrets de préparation",
+  "texture": "Le secret de l’onctuosité",
+  "method": "Nous broyons les amandes torréfiées jusqu’à obtenir une pâte lisse, puis nous y incorporons délicatement l’huile d’argan et le miel.",
+  "help": "Voir toutes les questions fréquentes",
+  "chat": "Écrivez-nous sur WhatsApp"
+}

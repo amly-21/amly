@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Activity } from "./Loading";
 import Image from "next/image";
@@ -66,7 +66,7 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
     update(n);
     window.scrollTo({ top: positionFor(n), behavior: "instant" });
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(mq.matches);
     const motion = () => {
@@ -76,7 +76,9 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
     mq.addEventListener("change", motion);
     const scroll = () => {
       const el = section.current;
-      const navRect = document.querySelector(".nav").getBoundingClientRect();
+      const nav = document.querySelector(".nav");
+      if (!el || !nav) return;
+      const navRect = nav.getBoundingClientRect();
       el.style.setProperty(
         "--film-header-space",
         `${Math.max(navRect.height, navRect.bottom)}px`,
@@ -136,6 +138,7 @@ export default function IngredientFilm({ size, onSizeChange, products }) {
       last = 0,
       lastScroll = -1;
     const frame = (now) => {
+      if (!section.current) return;
       id = requestAnimationFrame(frame);
       const dt = Math.min(now - last, 60);
       last = now;

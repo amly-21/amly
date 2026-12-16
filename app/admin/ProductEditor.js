@@ -430,7 +430,7 @@ function ImageEditor({ path, initial }) {
   return <fieldset ref={root} disabled={busy} className="admin-panel admin-stack admin-image-editor">
     <legend>{copy.images}</legend>
     {busy && <Activity label={preview ? copy.uploading : copy.working} />}
-    <p>{copy.imageHelp}</p>
+    <p>{copy.imageHelp} {copy.primaryHelp}</p>
     {dirty && <p role="status">{copy.saveImageChanges}</p>}
     <FilePicker label={copy.chooseImages} multiple disabled={dirty || images.length >= 12}
       error={fileError()} onChange={(e) => upload(e)} />

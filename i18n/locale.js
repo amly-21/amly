@@ -1,3 +1,5 @@
+import frHome from "./fr-home.json";
+import arHome from "./ar-home.json";
 import frStore from "./fr-store.json";
 import arStore from "./ar-store.json";
 import frFilm from "./fr-film.json";
@@ -10,8 +12,8 @@ import arCatalog from "./ar-catalog.json";
 
 export const languageStorageKey = "amlou-language";
 export const dictionaries = {
-  fr: { ...frStore, film: frFilm, admin: frAdmin, catalog: frCatalog },
-  ar: { ...arStore, film: arFilm, admin: arAdmin, catalog: arCatalog },
+  fr: { ...frStore, home: frHome, film: frFilm, admin: frAdmin, catalog: frCatalog },
+  ar: { ...arStore, home: arHome, film: arFilm, admin: arAdmin, catalog: arCatalog },
 };
 
 const numberFormats = {
@@ -24,11 +26,11 @@ export function formatNumber(locale, number) {
 }
 
 export function formatWeight(locale, grams, unit) {
-  if (unit === "ML") return `${formatNumber(locale, grams)} ${locale === "ar" ? "مل" : "ml"}`;
+  if (unit === "ML") return `${formatNumber(locale, grams)}\u00a0${locale === "ar" ? "مل" : "ml"}`;
   const { kilogram, gram } = dictionaries[locale].film.packaging;
   return grams >= 1000 && grams % 1000 === 0
-    ? `${formatNumber(locale, grams / 1000)} ${kilogram}`
-    : `${formatNumber(locale, grams)} ${gram}`;
+    ? `${formatNumber(locale, grams / 1000)}\u00a0${kilogram}`
+    : `${formatNumber(locale, grams)}\u00a0${gram}`;
 }
 
 const priceFormats = {
@@ -37,7 +39,7 @@ const priceFormats = {
 };
 
 export function formatPrice(locale, amount) {
-  return `${priceFormats[locale].format(amount)} ${dictionaries[locale].film.packaging.currency}`;
+  return `${priceFormats[locale].format(amount)}\u00a0${dictionaries[locale].film.packaging.currency}`;
 }
 
 export function interpolate(message, values) {

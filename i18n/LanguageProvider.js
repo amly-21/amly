@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 import { dictionaries, languageStorageKey } from "./locale";
 
@@ -8,14 +9,20 @@ const LanguageContext = createContext(null);
 function applyLanguage(locale) {
   document.documentElement.lang = locale;
   document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
-  document.title = dictionaries[locale].film.title;
+}
+
+function applyMetadata(locale, path) {
+  const copy = dictionaries[locale][path === "/contact/" || path === "/contact" ? "contact" : "film"];
+  document.title = copy.title;
   document
     .querySelector('meta[name="description"]')
-    ?.setAttribute("content", dictionaries[locale].film.description);
+    ?.setAttribute("content", copy.description);
 }
 
 export function LanguageProvider({ children }) {
   const [locale, setLocale] = useState("fr");
+  const path = usePathname();
+  useLayoutEffect(() => applyMetadata(locale, path), [locale, path]);
 
   useLayoutEffect(() => {
     window.stopEarlyLanguageClicks?.();

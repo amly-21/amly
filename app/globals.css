@@ -540,3 +540,39 @@ html:has(.action-dialog[open]){overflow:hidden}
 
 /* Jump directly to the requested section, including before hydration. */
 html:has(#ingredients:target, #rituel:target) { scroll-behavior: auto; }
+
+@media (min-width: 761px) and (max-width: 960px) {
+  .nav-links { gap: 14px; font-size: 13px; }
+  .nav-actions { gap: 12px; }
+  .nav { padding-inline: 3%; }
+}
+
+/* A single progress line follows pending routes and actions, including admin forms.
+   Lazy product photos keep their spinner inside the image instead. */
+.amly-progress {
+  display: none;
+  position: fixed;
+  inset: 0 0 auto;
+  height: 4px;
+  z-index: 10001;
+  background: #edc69466;
+  overflow: hidden;
+  pointer-events: none;
+}
+body:has(.amly-spinner[data-progress]:not(.cart-dialog *)):not(:has(.cart-dialog[open])) > .amly-progress,
+.cart-dialog[open] > .amly-progress {
+  display: block;
+}
+.amly-progress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 44%;
+  background: #b35d13;
+  border-radius: 4px;
+  animation: amly-slide 1s ease-in-out infinite alternate;
+}
+[dir=rtl] .amly-progress::before { animation-name: amly-slide-rtl; }
+@media (prefers-reduced-motion: reduce) {
+  .amly-progress::before { width: 100%; animation: none; }
+}

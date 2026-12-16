@@ -40,11 +40,12 @@ const restoreLanguage = `
 
 export default function Layout({ children }) {
   return (
-    <html lang="fr" dir="ltr" suppressHydrationWarning>
+    <html data-scroll-behavior="smooth" lang="fr" dir="ltr" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: restoreLanguage }} />
       </head>
       <body>
+        <div className="amly-progress" aria-hidden="true" />
         <LanguageProvider><ActionDialogProvider>{children}</ActionDialogProvider></LanguageProvider>
       </body>
     </html>

@@ -1,0 +1,41 @@
+.row {
+  border-top: 1px solid #5c27093d;
+}
+.row:last-child {
+  border-bottom: 1px solid #5c27093d;
+}
+.row button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  text-align: start;
+  padding: 19px 0;
+  font: 500 16px/1.55 var(--sans);
+}
+.row span {
+  font: 24px/1 Arial;
+  color: #985415;
+}
+.row button:hover,
+.row button[aria-expanded="true"] {
+  color: #924709;
+}
+.row > [aria-hidden] {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s ease;
+}
+.row > [aria-hidden="false"] {
+  grid-template-rows: 1fr;
+}
+.row > div > div {
+  overflow: hidden;
+}
+.row p {
+  padding-bottom: 22px;
+  padding-inline: 0 5%;
+  color: var(--muted);
+  font-size: 15px;
+}
