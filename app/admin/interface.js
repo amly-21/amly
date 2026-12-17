@@ -1,5 +1,6 @@
 "use client";
 
+import { productText } from "../../i18n/product-text";
 import { useActionDialog } from "../../components/ActionDialog";
 
 import { useState, useTransition } from "react";
@@ -14,7 +15,7 @@ import { formatNumber, formatWeight } from "../../i18n/locale";
 
 export function useAdminCopy() {
   const { locale, t } = useLanguage();
-  return { locale, copy: t.admin, suffix: locale === "ar" ? "Ar" : "Fr" };
+  return { locale, copy: t.admin };
 }
 
 export function AdminFailure({ code = "unavailable" }) {
@@ -140,7 +141,7 @@ function UsernameForm({ initial }) {
 }
 
 export function Overview({ counts, recent, username }) {
-  const { copy, locale, suffix } = useAdminCopy();
+  const { copy, locale } = useAdminCopy();
   return <>
     <div className="admin-title"><h1>{copy.overview}</h1><div className="admin-actions">
       <Link className="admin-secondary" href="/admin/orders/">{copy.orders}</Link>
@@ -156,7 +157,7 @@ export function Overview({ counts, recent, username }) {
       <h2>{copy.recent}</h2>
       {!recent.length && <p>{copy.none}</p>}
       {recent.map((row) => <div className="admin-actions admin-recent" key={row.id}>
-        <strong>{row["title" + suffix]}</strong>
+        <strong>{productText(row, locale)}</strong>
         <span className="admin-status" data-status={row.status}>{copy[row.status]}</span>
         <EditLink row={row} />
       </div>)}
@@ -165,19 +166,19 @@ export function Overview({ counts, recent, username }) {
 }
 
 function EditLink({ row }) {
-  const { copy, suffix } = useAdminCopy();
+  const { copy, locale } = useAdminCopy();
   return <Link className="admin-secondary" href={`/admin/products/${row.id}/`}
-    aria-label={copy.edit + " " + row["title" + suffix]}>{copy.modify}</Link>;
+    aria-label={copy.edit + " " + productText(row, locale)}>{copy.modify}</Link>;
 }
 
 export function AdminImage({ image, className }) {
-  const { suffix } = useAdminCopy();
-  return <Image className={className} src={image.secureUrl} alt={image["alt" + suffix]}
+  const { locale } = useAdminCopy();
+  return <Image className={className} src={image.secureUrl} alt={productText(image, locale, "alt")}
     width={image.width} height={image.height} sizes="(max-width: 700px) 45vw, 220px" />;
 }
 
 export function ProductList({ rows, q, filter, page, pages }) {
-  const { copy, suffix, locale } = useAdminCopy();
+  const { copy, locale } = useAdminCopy();
   const router = useRouter();
   const [filtering, startFilter] = useTransition();
   const [selected, setSelected] = useState([]);
@@ -188,7 +189,7 @@ export function ProductList({ rows, q, filter, page, pages }) {
   const busy = deleting || filtering;
 
   async function remove(targets) {
-    const name = (row) => row["title" + suffix] + " (" + row.slug + ")";
+    const name = (row) => productText(row, locale) + " (" + row.slug + ")";
     const title = targets.length === 1 ? copy.deleteProduct : copy.deleteSelected;
     if (!await ask({
       title, message: copy.confirmDeleteProducts, items: targets.map(name), accept: copy.remove, danger: true,
@@ -258,12 +259,12 @@ export function ProductList({ rows, q, filter, page, pages }) {
             onChange={(e) => setSelected(e.target.checked ? rows.map((row) => row.id) : [])} /></th>
           <th scope="col">{copy.product}</th><th scope="col">{copy.statusLabel}</th><th scope="col">{copy.stock}</th><th scope="col">{copy.actions}</th></tr></thead>
         <tbody>{rows.map((row) => <tr key={row.id} className={selected.includes(row.id) ? "product-selected" : undefined}>
-          <td><input type="checkbox" className="product-select" aria-label={copy.selectProduct + " " + row["title" + suffix]}
+          <td><input type="checkbox" className="product-select" aria-label={copy.selectProduct + " " + productText(row, locale)}
             disabled={busy} checked={selected.includes(row.id)}
             onChange={(e) => setSelected(e.target.checked ? [...selected, row.id] : selected.filter((id) => id !== row.id))} /></td>
           <td><Link className="admin-product-link" href={`/admin/products/${row.id}/`}>
             {row.image && <AdminImage image={row.image} className="admin-thumb" />}
-            <span><strong>{row["title" + suffix]}</strong><small><bdi>{row.slug}</bdi></small></span>
+            <span><strong>{productText(row, locale)}</strong><small><bdi>{row.slug}</bdi></small></span>
           </Link></td>
           <td><span className="admin-status" data-status={row.status}>{copy[row.status]}</span></td>
           <td>{row.variants.length ? <ul className="admin-stock-list">
@@ -274,7 +275,7 @@ export function ProductList({ rows, q, filter, page, pages }) {
           <td><div className="product-row-actions">
             <EditLink row={row} />
             <button className="admin-secondary admin-danger product-delete" type="button" disabled={busy}
-              aria-label={copy.deleteProduct + " " + row["title" + suffix]} title={copy.deleteProduct}
+              aria-label={copy.deleteProduct + " " + productText(row, locale)} title={copy.deleteProduct}
               onClick={() => remove([row])}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -4,9 +4,6 @@
   padding-inline: 6%;
   font-weight: 550;
 }
-.home-nav .nav-origin {
-  display: none;
-}
 .home-nav .cart-button {
   padding: 10px 4px;
 }
@@ -25,6 +22,7 @@
   padding-inline-start: 16px;
 }
 .home-store {
+  --section-gap: clamp(40px, 5vw, 76px);
   --ink: #50220c;
   --amber: #a44c0d;
   --edge: #ecd5bd;
@@ -34,6 +32,9 @@
   color: var(--ink);
   padding-inline: var(--gutter);
   overflow: clip;
+}
+.home-store > * + section {
+  margin-block-start: var(--section-gap);
 }
 .home-store img:not(.original-photo) {
   object-fit: cover;
@@ -160,7 +161,7 @@
 }
 .home-heading {
   text-align: center;
-  margin: 34px auto 19px;
+  margin: 0 auto 19px;
 }
 .home-heading h2 {
   display: flex;
@@ -290,12 +291,9 @@
   color: var(--muted);
 }
 .home-faq {
-  padding: 16px 0 34px;
+  padding-bottom: var(--section-gap);
   max-width: 770px;
   margin: auto;
-}
-.home-faq .home-heading {
-  margin-top: 0;
 }
 .home-faq > div:nth-child(2) > div {
   margin: 9px 0;
@@ -370,7 +368,7 @@
     border: 0;
   }
   .home-store .home-heading {
-    margin-block: 24px 14px;
+    margin-bottom: 14px;
   }
   .home-heading h2 {
     font-size: clamp(23px, 5.5vw, 32px);
@@ -422,7 +420,6 @@
 }
 .pairings,
 .preparation {
-  margin-block: 36px 20px;
   border-radius: 22px;
   overflow: hidden;
   container-type: inline-size;
@@ -435,15 +432,8 @@
   border: 1px solid #ecc39a;
   background: #fff6eb;
 }
-/* Windows onto the jar photo and the three engraved illustrations in the supplied artwork. */
-.pairings-photo,
-.pairing-art {
-  background-image: url(/images/pairings.webp);
-  background-repeat: no-repeat;
-}
 .pairings-photo {
-  background-size: 208.25% 111.35%;
-  background-position: 98.01% 42.2%;
+  background: url(/images/amlou-and-honey.webp) center / cover no-repeat;
   aspect-ratio: 837/564;
   border-radius: 18px;
 }
@@ -492,16 +482,15 @@
 .pairing-art {
   display: block;
   aspect-ratio: 177/108;
-  background-size: 984.75% 581.48%;
-  background-position: 42.4% 33.45%;
+  background: url(/images/baghrir.webp) center / contain no-repeat;
   filter: contrast(1.22);
   mix-blend-mode: multiply;
 }
 .pairings li:nth-child(2) .pairing-art {
-  background-position: 42.4% 56.25%;
+  background-image: url(/images/mint-tea.webp);
 }
 .pairings li:nth-child(3) .pairing-art {
-  background-position: 42.4% 78.8%;
+  background-image: url(/images/fresh-cheese.webp);
 }
 .pairings-copy a {
   align-self: end;
@@ -542,6 +531,8 @@
   grid-area: 1/1;
 }
 .preparation > img {
+  /* Keep the mill and almond illustration, with live translations over the printed copy. */
+  mask-image: linear-gradient(to right, black 48%, transparent 52%, transparent 88.3%, black 89.6%);
   width: 100%;
   height: auto;
   z-index: -1;
@@ -586,7 +577,6 @@
 @media (max-width: 760px) {
   .pairings,
   .preparation {
-    margin-block: 24px 18px;
     border-radius: 16px;
   }
   .pairings {
@@ -625,7 +615,7 @@
     grid-area: auto;
   }
   .preparation > img {
-    height: 59cqw;
+    height: 64cqw;
     object-position: left;
     mask-image: linear-gradient(black 75%, transparent);
   }

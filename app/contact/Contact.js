@@ -141,21 +141,11 @@ export default function Contact() {
           <h1>
             {c.start} <em>{c.end}</em>
           </h1>
-          <a
-            className="home-btn outline"
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <WhatsAppIcon size={23} />
-            {c.direct}
-            {arrow}
-          </a>
           <Image
-            src="/images/ritual-mint-tea.png"
+            src="/images/contact-breakfast.webp"
             alt=""
-            width={900}
-            height={620}
+            width={1241}
+            height={696}
             preload
             sizes="(max-width:760px) 92vw, 43vw"
           />

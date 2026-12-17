@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useLayoutEffect, useState } from "react";
-import { dictionaries, languageStorageKey } from "./locale";
+import { Fragment, createContext, useContext, useLayoutEffect, useState } from "react";
+import { dictionaries, languages, languageStorageKey } from "./locale";
 
 const LanguageContext = createContext(null);
 
@@ -12,7 +12,7 @@ function applyLanguage(locale) {
 }
 
 function applyMetadata(locale, path) {
-  const copy = dictionaries[locale][path === "/contact/" || path === "/contact" ? "contact" : "film"];
+  const copy = dictionaries[locale][path === "/contact/" || path === "/contact" ? "contact" : "metadata"];
   document.title = copy.title;
   document
     .querySelector('meta[name="description"]')
@@ -31,7 +31,7 @@ export function LanguageProvider({ children }) {
       try {
         next = localStorage.getItem(languageStorageKey) ?? next;
       } catch {}
-      next = next === "ar" ? "ar" : "fr";
+      if (!Object.hasOwn(languages, next)) next = "fr";
       applyLanguage(next);
       setLocale(next);
     }
@@ -70,24 +70,22 @@ export function LanguageSwitcher() {
       aria-label={t.header.language}
       dir="ltr"
     >
-      <button
-        type="button"
-        lang="ar"
-        dir="rtl"
-        aria-pressed={locale === "ar"}
-        onClick={() => changeLanguage("ar")}
-      >
-        العربية
-      </button>
-      <span aria-hidden="true">/</span>
-      <button
-        type="button"
-        lang="fr"
-        aria-pressed={locale === "fr"}
-        onClick={() => changeLanguage("fr")}
-      >
-        Français
-      </button>
+      {Object.entries(languages).map(([code, label], index) => (
+        <Fragment key={code}>
+          {index > 0 && <span aria-hidden="true">/</span>}
+          <button
+            type="button"
+            lang={code}
+            dir={code === "ar" ? "rtl" : "ltr"}
+            aria-label={label}
+            aria-pressed={locale === code}
+            onClick={() => changeLanguage(code)}
+          >
+            <span className="language-name">{label}</span>
+            <span className="language-code">{code.toUpperCase()}</span>
+          </button>
+        </Fragment>
+      ))}
     </div>
   );
 }

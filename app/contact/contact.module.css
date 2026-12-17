@@ -48,7 +48,8 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1.55;
-  object-position: 18% center;
+  object-fit: cover;
+  object-position: center;
   border-radius: 18px;
   margin-top: 6px;
 }
@@ -186,7 +187,6 @@
   .photo img {
     height: clamp(220px, 55vw, 280px);
   }
-  .photo a,
   .page .more + a {
     width: 100%;
     padding-inline: 10px;

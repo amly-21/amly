@@ -1,6 +1,6 @@
 # Amlou — L’or du Maroc
 
-A bespoke Next.js App Router storefront inspired by the supplied “De l’amande au bocal” HTML concept. French is the default, with a header switcher for Arabic and right-to-left layouts. The choice is saved in the browser.
+A bespoke Next.js App Router storefront inspired by the supplied “De l’amande au bocal” HTML concept. French is the default, with a header switcher for English and Arabic (right-to-left). The choice is saved in the browser.
 
 ## Local setup
 
@@ -64,90 +64,19 @@ Use HTTPS in production and the exact configured origin for checkout. To exercis
 
 ```sh
 npm test
-node scripts/assets/check-scene-outro.mjs
 npm run build
 ```
 
 For the HTTP integration tests, run the app against a disposable PostgreSQL database seeded with a test admin. Set `AMLOU_TEST_URL`, `AMLOU_TEST_ADMIN_EMAIL` and `AMLOU_TEST_ADMIN_PASSWORD` in the test process environment, then run `npm test`. The suite creates and archives a test product. Use a test Cloudinary environment to verify delivery, reorder, replacement, deletion and cleanup with real images.
 
-## What works
+## Storefront
 
-- The opening amlou photograph fades into a real-time Three.js ingredient scene with anatomical artisan hands. Procedural almonds roast, fragment and spiral into a stone mortar. The hands use a continuous anatomical mesh posed from the MIT-licensed WebXR generic-hand reference. Separate contact envelopes fit the bottle, narrow handles, mortar rim, jar body and lid. Hands place the almond and work a wooden pestle. One hand steadies the mortar while the other grips and pours the argan bottle, holds the honey dipper, and stirs with a modeled wooden spoon. The mortar tips, empties into the jar, and a hand lowers and twists the gold lid before both hands withdraw. Tool-local hand rigs keep the fingers attached throughout each action.
-- A 48-second controller supports Play/Pause, manual scrolling, chapter navigation and a keyboard-accessible timeline. Navigation and shopping pause playback. The scene pauses rendering when hidden/offscreen and honors reduced motion.
-- Drag or use left/right arrow keys while the viewer is focused to rotate the 3D scene.
-- Motion uses a frame-rate-independent exponential response and quintic easing with gentle starts/stops. The 48-second sequence leaves more time for each hand action. WebGL targets 60 FPS and software mode targets 30 FPS; actual performance depends on the device.
-- On WebGL devices, physical materials, generated texture maps, studio reflections and directional lighting render the scene. If WebGL is unavailable, a Canvas 2D software renderer projects the **same 3D mesh scene** through the same perspective camera, retaining depth, lighting, choreography and orbit controls. It is not an image slideshow. Software mode uses lower-detail geometry and a limited frame rate.
-- The final jar label updates with the selected format. Fill level and lid position follow the timeline.
-- A PostgreSQL-backed collection, variant stock, and bilingual administration for products, pricing and Cloudinary images.
-- Cart persistence with validated localStorage values; native modal drawer and keyboard support.
-- Cash-on-delivery checkout with bilingual confirmation, order references and inventory updates.
-- Responsive layout, mobile navigation and cleanup of animation frames, listeners, observers, textures, geometry and materials.
+The homepage features product photography, serving suggestions, category links and a preparation guide. The catalog supports category and size filters, price sorting, pagination and product galleries. The primary image selected in the dashboard appears first on the homepage, in the catalog and on the product page.
+
+The contact page prepares a localized WhatsApp message for the customer to review and send. The FAQ entries are shared with the homepage. French, Arabic and English copy lives in `i18n/`. Add English translations of new French product titles, descriptions and photo alt text in `i18n/product-text.js`. Untranslated catalog text falls back to French.
 
 ## Customize before selling
 
 - Review seeded content, prices and stock in the admin dashboard.
-- Add your actual brand, legal identity, contact details, delivery terms and privacy policy.
-- Review delivery terms and how your team will confirm orders and collect cash.
-- Arabic uses Noto Sans Arabic and Noto Naskh Arabic bundled with the application. The existing French fonts use Google Fonts with system fallbacks.
-- Product illustrations and the jar are procedural concepts, not photographs of your actual packaging.
-
-## Structure
-
-- `app/page.js` and `components/Storefront.js`: database-backed storefront, persistent cart and cash-on-delivery checkout.
-- `app/admin/` and `app/api/admin/`: protected dashboard and catalog management.
-- `prisma/` and `lib/server/`: migrations, seed, authorization and persistence.
-- `app/layout.js`: metadata and document language.
-- `i18n/`: French and Arabic dictionaries, localized formatting, and the language switcher.
-- `app/globals.css`: design system, illustrations and responsive styles.
-- `components/IngredientFilm.js`: scroll/playback controller, five recipe chapters and timeline.
-- `components/AmlouWorld.js`: procedural 3D atelier, materials, ingredient choreography, camera movement and interaction.
-- `components/artisan-hands.js`: anatomically modeled hand grips, baked mirror winding, solid-contact constraints, and attached cuffs/sleeves.
-- `components/generated/anatomical-hands.js`: reference mesh baked into nine tool-specific grip poses.
-- `scripts/assets/bake-hands.mjs`: reproducible rig posing and clearance generation.
-- `scripts/assets/check-grips.mjs`: independent surface-contact checks for right/left grips, almond and lid, including triangle-centroid samples.
-- `components/software-scene.js`: perspective-correct mesh projection with lit triangles and textured labels for devices without WebGL.
-- `components/Jar.js`: client-side Three.js scene with cleanup, accessible interaction and fill/lid animation.
-- `public/images/film-mix.webp` supplies the opening image before playback.
-- `next.config.mjs`: Next.js server and Cloudinary image delivery configuration.
-
-## Visual asset direction
-
-The website’s four ingredient photographs were created with the built-in image-generation tool, then cropped and optimized to WebP for the site. Prompt direction: a consistent four-shot luxury Moroccan amlou food film, dramatic dark forest-green backgrounds, amber macro lighting; roasting almonds above a stone mortar, culinary argan oil pouring into a ceramic bowl, a viscous honey ribbon, and creamy amlou folding into a swirl. No text, logos, hands or watermarks. These are illustrative visuals rather than photographs of a real production process.
-
-The hands and liquid are stylized procedural 3D animation, rather than photorealistic motion capture or a physical fluid simulation.
-
-## Anatomical hand attribution and validation
-
-The continuous hand topology derives from the MIT-licensed WebXR Input Profiles generic-hand asset: https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets/profiles/generic-hand . The original reference and full license are preserved in `public/models/hand-source.glb` and `public/models/HAND-LICENSE.md`. Runtime geometry is baked locally; the site does not fetch external models.
-
-Regenerate and check the fitted grips:
-
-```sh
-node scripts/assets/bake-hands.mjs
-node scripts/assets/check-grips.mjs
-```
-
-Grip vertices and triangle centroids are checked against the tool surfaces. Left-hand mirroring updates normals and triangle winding instead of rendering an inverted mesh. The cap grip uses a rigid supporting-plane clearance to preserve joint shape. The software renderer now uses an actual per-pixel depth buffer for opaque geometry and labels, depth-tested transparency, smooth vertex lighting and perspective-correct label UVs. It cannot paint glass or labels through an opaque hand. WebGL retains native depth testing. These are fitted contact poses, not a full dynamic collision/soft-tissue simulation.
-
-## Bowl-mixing collision correction
-
-The bowl has a modeled brass side handle with a vertical grip. The support hand wraps this visible grip in a shared local coordinate frame, so it remains attached while the vessel lifts and tilts. Skin remains outside the bowl body and outside the handle surface. The stirring hand remains above the rim throughout the stirring path; only the spoon enters the mixture. The same shared pose functions drive the scene and the motion regression tests.
-
-Validation:
-
-```sh
-node scripts/assets/check-bowl-motion.mjs
-node scripts/assets/check-depth-renderer.mjs
-```
-
-The motion check samples every vertex of the assembled hands through 401 stirring poses, finding at least 0.193 scene units of bowl clearance and 0.632 units above the rim for the stirring hand. The rasterizer regression checks surfaces whose depth order reverses within their overlap, plus transparent glass behind an opaque foreground surface. The fallback rendering resolution is capped to keep CPU work bounded on devices without WebGL.
-
-## Visible bowl hold
-
-The side handle replaces the previous near-rim hovering pose. The anatomical left hand wraps a 0.072-radius vertical handle, with a measured 0.005 surface gap. The complete hand is 0.193 units clear of the bowl body. Both are parented to the vessel, so their relative grip stays fixed through lifting and pouring.
-
-```sh
-node scripts/assets/check-bowl-hold.mjs
-```
-
-This check covers 201 lift/tilt poses, asserts the grip is close enough to read as contact, and rejects handle/body penetration. The separate 401-pose stirring check still verifies both hands stay outside the bowl.
+- Review legal identity, contact details, delivery terms and the privacy policy.
+- Check the business number in `lib/whatsapp.js` and the product photos in the dashboard.

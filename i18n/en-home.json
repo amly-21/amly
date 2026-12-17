@@ -1,0 +1,65 @@
+{
+  "homeLink": "Home",
+  "nav": [
+    "Our products",
+    "Preparation",
+    "Contact"
+  ],
+  "title": "Amlou and natural honey",
+  "emphasis": "from the heart of Morocco",
+  "intro": "Carefully chosen Moroccan ingredients and traditional recipes, from our table to yours.",
+  "shop": "Shop now",
+  "explore": "How it’s made",
+  "service": [
+    "Made in Morocco",
+    "Cash on delivery",
+    "Delivery",
+    "WhatsApp support"
+  ],
+  "pairTitle": "Perfect pairings",
+  "pairings": [
+    [
+      "Almond amlou",
+      "with warm baghrir"
+    ],
+    [
+      "Thyme honey",
+      "with mint tea"
+    ],
+    [
+      "Euphorbia honey",
+      "with fresh cheese"
+    ]
+  ],
+  "pairLink": "Explore our products",
+  "discover": "Discover our products",
+  "selection": "A taste of Morocco’s regions",
+  "favorites": "Our favourites",
+  "picks": "Specialties made with care for your table",
+  "save": "Add to favourites",
+  "why": "Why choose AMLY?",
+  "whyText": "Care in every detail, from our ingredients to your table",
+  "values": [
+    [
+      "Natural ingredients",
+      "Almonds, honey and argan oil"
+    ],
+    [
+      "Quality",
+      "From mixing to filling each jar"
+    ],
+    [
+      "Moroccan craftsmanship",
+      "Traditional recipes"
+    ],
+    [
+      "Home delivery",
+      "Pay on arrival"
+    ]
+  ],
+  "preparation": "How we make amlou",
+  "texture": "The secret to a smooth texture",
+  "method": "We grind roasted almonds into a smooth paste, then gently blend in argan oil and honey.",
+  "help": "See all frequently asked questions",
+  "chat": "Message us on WhatsApp"
+}

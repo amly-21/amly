@@ -5,9 +5,7 @@ import { formatWeight, interpolate } from "../i18n/locale";
 export default function MiniJar({ size, className = "" }) {
   const {
     locale,
-    t: {
-      film: { packaging },
-    },
+    t: { packaging },
   } = useLanguage();
   const weight = formatWeight(locale, size);
   return (

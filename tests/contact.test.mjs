@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { contactSchema, relatesToOrder, subjects } from "../lib/contact.js";
 import { contactUrl, whatsappUrl } from "../lib/whatsapp.js";
+import en from "../i18n/en-store.json" with { type: "json" };
 import fr from "../i18n/fr-store.json" with { type: "json" };
 import ar from "../i18n/ar-store.json" with { type: "json" };
 
@@ -41,7 +42,7 @@ test("Moroccan contact numbers and form limits", () => {
   assert.ok(!relatesToOrder("product"));
 });
 
-for (const { contact: copy } of [fr, ar]) {
+for (const { contact: copy } of [fr, ar, en]) {
   test(copy.title, () => {
     assert.deepEqual(Object.keys(copy.subjects), subjects);
     const data = contactSchema.parse(draft);

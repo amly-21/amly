@@ -1,4 +1,5 @@
 "use client";
+import { productText } from "../i18n/product-text";
 import { useEffect, useState } from "react";
 import { useLanguage } from "../i18n/LanguageProvider";
 
@@ -12,8 +13,8 @@ export function cloudinaryLoader({ src, width }) {
   );
 }
 
-export function ProductPhoto({ image, suffix, large = false }) {
-  const { t } = useLanguage();
+export function ProductPhoto({ image, large = false }) {
+  const { t, locale } = useLanguage();
   const [loaded, setLoaded] = useState(null);
   return (
     <>
@@ -39,7 +40,7 @@ export function ProductPhoto({ image, suffix, large = false }) {
             ? "(max-width: 760px) 90vw, 48vw"
             : "(max-width: 360px) 92vw, (max-width: 760px) 46vw, (max-width: 1050px) 31vw, 24vw"
         }
-        alt={image["alt" + suffix]}
+        alt={productText(image, locale, "alt")}
       />
     </>
   );

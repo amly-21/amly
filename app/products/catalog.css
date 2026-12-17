@@ -321,18 +321,28 @@ body:has(.shop-listing) .whatsapp-contact {
   box-shadow: none;
   background: #fff8ecd9;
 }
-.shop-listing .photo-arrow.prev { inset-inline-start: 5px; }
-.shop-listing .photo-arrow.next { inset-inline-end: 5px; }
-.shop-listing .photo-arrow:is(:hover, :focus-visible) { background: var(--brown); }
+.shop-listing .photo-arrow.prev {
+  inset-inline-start: 5px;
+}
+.shop-listing .photo-arrow.next {
+  inset-inline-end: 5px;
+}
+.shop-listing .photo-arrow:is(:hover, :focus-visible) {
+  background: var(--brown);
+}
 @media (hover: hover) and (pointer: fine) {
   .shop-listing .gallery-frame:not(:hover):not(:focus-within) .photo-arrow {
     opacity: 0;
   }
 }
 @media (min-width: 361px) and (max-width: 480px) {
-  .shop-listing .photo-arrow { top: 65%; }
+  .shop-listing .photo-arrow {
+    top: 65%;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .shop-listing .product-grid { animation: amly-enter .22s ease-out; }
+  .shop-listing .product-grid {
+    animation: amly-enter 0.22s ease-out;
+  }
 }

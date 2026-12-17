@@ -1,0 +1,192 @@
+{
+  "metadata": {
+    "title": "AMLY — Moroccan Gold",
+    "description": "Explore AMLY amlou, honey and culinary argan oil from Morocco. Order online and pay on delivery."
+  },
+  "packaging": {
+    "origin": "MOROCCAN GOLD",
+    "ingredients": "ALMONDS · ARGAN · HONEY",
+    "tagline": "The taste of simple things.",
+    "jarLabel": "{weight} jar of amlou",
+    "gram": "g",
+    "kilogram": "kg",
+    "currency": "MAD"
+  },
+  "notFound": {
+    "title": "404 — Page not found — AMLY",
+    "heading": "Page not found",
+    "description": "This page has moved or the link is no longer valid.",
+    "back": "Back to home"
+  },
+  "header": {
+    "ingredients": "Ingredients",
+    "ritual": "The ritual",
+    "home": "AMLY home",
+    "navigation": "Main navigation",
+    "menu": "Menu",
+    "close": "Close",
+    "language": "Language",
+    "openCart": "Open cart, {count} items"
+  },
+  "collection": {
+    "eyebrow": "THE COLLECTION",
+    "add": "Add to cart"
+  },
+  "footer": {
+    "whatsapp": "Contact us on WhatsApp",
+    "ingredients": "Almonds, argan, honey.",
+    "tagline": "The taste of simple things.",
+    "collection": "Our collection",
+    "signature": "From Morocco, with love.",
+    "credit": "Designed with Morocco in mind.",
+    "privacy": "Privacy",
+    "copyright": "AMLY Moroccan Heritage",
+    "privacyNotice": "Your cart is saved in your browser. We store your name, phone number, address and order details to arrange delivery."
+  },
+  "cartCopy": {
+    "eyebrow": "THE GOOD STUFF",
+    "completeTitle": "Thank you,",
+    "completeEmphasis": "we’ve received your order.",
+    "completeDescription": "Keep this reference. You’ll pay on delivery.",
+    "continueVisit": "Continue browsing",
+    "emptyTitle": "Fancy a little treat?",
+    "emptyDescription": "Your next ritual starts with a jar.",
+    "discover": "Explore the collection",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "shipping": "Pay on delivery.",
+    "continueShopping": "Continue shopping",
+    "order": "Your order",
+    "basket": "Your cart",
+    "close": "Close cart",
+    "increase": "Increase quantity of {name}",
+    "decrease": "Decrease quantity of {name}",
+    "limit": "Limit of 20 jars per size.",
+    "added": "{name} added to cart",
+    "checkout": "Checkout"
+  },
+  "formCopy": {
+    "banner": "We’ll save your details to process and deliver your order.",
+    "name": "Full name",
+    "phone": "Phone number",
+    "address": "Delivery address",
+    "payment": "Cash on delivery",
+    "submit": "Confirm order",
+    "back": "Back to cart",
+    "namePlaceholder": "Your name",
+    "addressPlaceholder": "Street address and city",
+    "nameRequired": "Enter your full name.",
+    "phoneRequired": "Enter a valid phone number (8 to 15 digits).",
+    "addressRequired": "Enter your delivery address."
+  },
+  "products": {
+    "decouverte": {
+      "name": "Discovery",
+      "note": "A first taste.",
+      "tag": "TRY IT"
+    },
+    "signature": {
+      "name": "Signature",
+      "note": "For long, slow mornings.",
+      "tag": "OUR CLASSIC"
+    },
+    "famille": {
+      "name": "Family",
+      "note": "Happiness is for sharing.",
+      "tag": "TO SHARE"
+    }
+  },
+  "contact": {
+    "opening": "Opening WhatsApp…",
+    "label": "Contact",
+    "title": "Contact and FAQ — AMLY",
+    "description": "Contact AMLY on WhatsApp with questions about our products, orders or delivery.",
+    "start": "We’re",
+    "end": "listening.",
+    "heading": "Send us a message",
+    "submit": "Continue to WhatsApp",
+    "note": "WhatsApp will open with your message ready for you to review and send.",
+    "choose": "Choose a subject",
+    "optional": "optional",
+    "faq": "FAQ",
+    "intro": "Find answers to common questions about our products, orders and delivery.",
+    "more": "Still have a question?",
+    "write": "Message us on WhatsApp",
+    "labels": {
+      "name": "Full name",
+      "phone": "Phone number",
+      "email": "Email address",
+      "subject": "Subject",
+      "reference": "Order reference",
+      "message": "Your message"
+    },
+    "errors": {
+      "name": "Enter your full name (2 to 100 characters).",
+      "phone": "Enter a valid Moroccan number, such as 06 12 34 56 78.",
+      "email": "Check your email address.",
+      "subject": "Choose a subject.",
+      "reference": "Use up to 50 characters for the reference.",
+      "message": "Your message must be between 10 and 1,000 characters."
+    },
+    "subjects": {
+      "product": "Product information",
+      "tracking": "Order tracking",
+      "delivery": "Delivery information",
+      "change": "Order changes",
+      "complaint": "Complaint",
+      "wholesale": "Wholesale and partnerships",
+      "other": "Other"
+    },
+    "chat": {
+      "greeting": "Hello AMLY 👋",
+      "intro": "I’d like your help with the following request.",
+      "fields": {
+        "name": "Full name:",
+        "phone": "Phone:",
+        "email": "Email:",
+        "subject": "Subject:",
+        "reference": "Order:",
+        "message": "Message:"
+      },
+      "thanks": "Thank you!"
+    },
+    "items": [
+      [
+        "What’s in your amlou?",
+        "We make our amlou with roasted almonds, culinary argan oil and eucalyptus honey."
+      ],
+      [
+        "How do I place an order?",
+        "Choose a product and size, add it to your cart and enter your delivery details at checkout."
+      ],
+      [
+        "How do I pay for my order?",
+        "Pay the courier in cash when your order arrives."
+      ],
+      [
+        "How long does delivery take?",
+        "Delivery times depend on your city and location. Message us on WhatsApp for an estimate."
+      ],
+      [
+        "How can I track my order?",
+        "Send us your order reference on WhatsApp and we’ll check its status."
+      ],
+      [
+        "Can I change or cancel my order?",
+        "Contact us on WhatsApp as soon as possible. We’ll check whether we can still change or cancel your order."
+      ],
+      [
+        "How should I store my amlou?",
+        "Stir the amlou well before each use. Close the jar tightly afterwards and follow the storage instructions on the label."
+      ],
+      [
+        "Do you accept wholesale orders?",
+        "For wholesale orders or partnerships, contact us through our form or on WhatsApp."
+      ],
+      [
+        "Can I order more than one size of the same product?",
+        "Yes. Add the first size to your cart, then select and add the next size. You can adjust each quantity in your cart before confirming your order."
+      ]
+    ]
+  }
+}

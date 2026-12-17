@@ -1,5 +1,6 @@
 "use client";
 
+import { productText } from "../../i18n/product-text";
 import { useActionDialog } from "../../components/ActionDialog";
 
 import { ActionLink as Link, Spinner } from "../../components/Loading";
@@ -12,7 +13,7 @@ import { useAdminCopy } from "./interface";
 function Order({ order }) {
   const router = useRouter();
   const ask = useActionDialog();
-  const { copy, locale, suffix } = useAdminCopy();
+  const { copy, locale } = useAdminCopy();
   const [saving, setSaving] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const busy = saving || refreshing;
@@ -64,7 +65,7 @@ function Order({ order }) {
       <p dir="auto">{order.address}</p>
     </div>
     <ul>{order.items.map((item) => <li key={item.variantId}>
-      <span>{item["title" + suffix]} · <bdi>{item.sku}</bdi> · <bdi>{formatWeight(locale, item.grams, item.sizeUnit)}</bdi></span>
+      <span>{productText(item, locale)} · <bdi>{item.sku}</bdi> · <bdi>{formatWeight(locale, item.grams, item.sizeUnit)}</bdi></span>
       <bdi>{item.quantity} × {formatPrice(locale, item.unitPrice)}</bdi>
     </li>)}</ul>
     <div className="admin-actions">

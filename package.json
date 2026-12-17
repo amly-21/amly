@@ -24,7 +24,6 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "server-only": "^0.0.1",
-    "three": "^0.181.0",
     "zod": "^4.6.7"
   },
   "type": "module",

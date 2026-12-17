@@ -1,4 +1,5 @@
 "use client";
+import { productText } from "../i18n/product-text";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import WhatsAppIcon from "./WhatsAppIcon";
@@ -121,7 +122,6 @@ export default function Storefront({
   const viewer = useRef(null);
   const [fullPhoto, setFullPhoto] = useState(null);
   const [photos, setPhotos] = useState({});
-  const suffix = locale === "ar" ? "Ar" : "Fr";
   const catalogProducts = products ?? [];
   const params = useSearchParams();
   const listing = catalogPage && !productSlug;
@@ -172,11 +172,7 @@ export default function Storefront({
   const result = listing
     ? productPage(sorted, activeSize, params.get("page"))
     : null;
-  const displayedProducts = result
-    ? result.rows
-    : catalogPage
-      ? catalogProducts
-      : catalogProducts.slice(0, 3);
+  const displayedProducts = result?.rows ?? catalogProducts;
   const [changingPage, startPageChange] = useTransition();
   function navigateCatalog(url) {
     if (url !== window.location.pathname + window.location.search)
@@ -455,7 +451,6 @@ export default function Storefront({
         </nav>
         <div className="nav-actions">
           <LanguageSwitcher />
-          <span className="nav-origin">{header.origin}</span>
           <button
             ref={cartButton}
             className="cart-button"
@@ -538,17 +533,17 @@ export default function Storefront({
               const selected = p.variants.find(
                 (item) => item.id === selection[p.id],
               );
-              const variant = listing ? listingVariant(p) : detail
-                ? (selected ??
+              const variant = listing
+                ? listingVariant(p)
+                : selected ??
                   p.variants.find((item) => item.grams === initialGrams) ??
                   p.variants.find((item) => item.stock > 0) ??
-                  p.variants[0])
-                : p.variants.length === 1 ? p.variants[0] : selected;
+                  p.variants[0];
               if (activeSize !== null && !variant) return null;
               const display = variant ?? p.variants[0];
               const photo =
                 p.images.find(({ id }) => id === photos[p.id]) ?? p.images[0];
-              const title = p["title" + suffix];
+              const title = productText(p, locale);
               const maxQty = Math.min(cartLimit, variant?.stock ?? 0);
               const qty = Math.min(quantity, maxQty);
               const inCart = detail
@@ -577,7 +572,6 @@ export default function Storefront({
                       {photo ? (
                         <ProductPhoto
                           image={photo}
-                          suffix={suffix}
                           large={!!detail}
                         />
                       ) : (
@@ -696,7 +690,7 @@ export default function Storefront({
                             width={image.width}
                             height={image.height}
                             sizes="52px"
-                            alt={image["alt" + suffix]}
+                            alt={productText(image, locale, "alt")}
                           />
                         </button>
                       ))}
@@ -722,7 +716,7 @@ export default function Storefront({
                       <div className="eyebrow">{collection.eyebrow}</div>
                       <h1>{title}</h1>
                       <p className="detail-description">
-                        {p["description" + suffix]}
+                        {productText(p, locale, "description")}
                       </p>
                       {variant && (
                         <fieldset className="detail-sizes">
@@ -833,8 +827,7 @@ export default function Storefront({
                   </article>
                 );
               if (listing) {
-                const money = (amount) => formatPrice(locale, amount)
-                  .replace(t.film.packaging.currency, catalog.currency);
+                const money = (amount) => formatPrice(locale, amount, catalog.currency);
                 return (
                   <article className="product home-pick" key={p.id}>
                     {gallery}
@@ -932,9 +925,9 @@ export default function Storefront({
                 : notice.key === "cartFull"
                   ? catalog.cartFull
                   : interpolate(cartCopy[notice.key], {
-                      name: catalogProducts.find(
+                      name: productText(catalogProducts.find(
                         (product) => product.id === notice.product,
-                      )?.["title" + suffix],
+                      ), locale),
                     })}
           </span>
         )}
@@ -967,7 +960,7 @@ export default function Storefront({
           <Image
             loader={cloudinaryLoader}
             src={fullPhoto.secureUrl}
-            alt={fullPhoto["alt" + suffix]}
+            alt={productText(fullPhoto, locale, "alt")}
             width={fullPhoto.width}
             height={fullPhoto.height}
             sizes="100vw"
@@ -1051,14 +1044,13 @@ export default function Storefront({
               <div className="cart-items">
                 {orderLines.map((v) => {
                   const p = variantIndex.get(v.id);
-                  const name = p?.product["title" + suffix] ?? catalog.unknown;
+                  const name = productText(p?.product, locale) ?? catalog.unknown;
                   return (
                     <div className="cart-item" key={v.id}>
                       <div className={`cart-thumbnail ${p?.color ?? "sand"}`}>
                         {p?.product.images[0] ? (
                           <ProductPhoto
                             image={p.product.images[0]}
-                            suffix={suffix}
                           />
                         ) : (
                           <MiniJar size={p?.grams ?? 250} />

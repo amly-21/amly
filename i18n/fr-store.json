@@ -1,4 +1,17 @@
 {
+  "metadata": {
+    "title": "AMLY — L’or du Maroc",
+    "description": "Découvrez les amlous, miels et huiles d’argan alimentaires d’AMLY, préparés au Maroc. Commandez en ligne et payez à la livraison."
+  },
+  "packaging": {
+    "origin": "L’OR DU MAROC",
+    "ingredients": "AMANDES · ARGAN · MIEL",
+    "tagline": "Le goût des choses simples.",
+    "jarLabel": "Bocal d’amlou de {weight}",
+    "gram": "g",
+    "kilogram": "kg",
+    "currency": "DH"
+  },
   "notFound": {
     "title": "404 — Page introuvable | AMLY",
     "heading": "Page introuvable",
@@ -6,11 +19,8 @@
     "back": "Retour à l’accueil"
   },
   "header": {
-    "making": "La fabrication",
-    "jars": "Nos bocaux",
     "ingredients": "Les ingrédients",
     "ritual": "Le rituel",
-    "origin": "FAIT AU MAROC",
     "home": "AMLY, accueil",
     "navigation": "Navigation principale",
     "menu": "Menu",
@@ -20,47 +30,7 @@
   },
   "collection": {
     "eyebrow": "LA COLLECTION",
-    "title": "Un bocal.",
-    "emphasis": "Mille petits bonheurs.",
-    "descriptionStart": "La même recette, plusieurs formats",
-    "descriptionEnd": "de lui faire une place chez vous.",
-    "add": "Ajouter au panier",
-    "marqueeLabel": "Amandes, argan, miel, tout simplement",
-    "messages": [
-      "Les bonnes choses prennent du temps",
-      "Amandes grillées, huile d’argan et miel",
-      "Du Maroc à votre table",
-      "Une cuillerée d’amlou au réveil",
-      "Goûtez-le sur du pain chaud",
-      "À chacun sa façon de savourer l’amlou",
-      "Un thé à la menthe pour accompagner le tout",
-      "Partagez la dernière tartine"
-    ]
-  },
-  "ingredients": {
-    "eyebrow": "LE LUXE DE L’ESSENTIEL",
-    "title": "Trois ingrédients.",
-    "emphasis": "Rien à cacher.",
-    "description": "La richesse de l’amlou tient à une rencontre. Celle des amandes, de l’argan et du miel. Chacun apporte sa note. Ensemble, ils font toute la différence.",
-    "signature": "De l’amande au bocal.",
-    "almond": "L’amande grillée",
-    "almondDescription": "La profondeur. Une amande grillée puis broyée pour une texture dense et généreuse.",
-    "oil": "L’huile d’argan",
-    "oilDescription": "Le caractère. Des notes de noisette et une texture soyeuse qui lie le tout.",
-    "honey": "Le miel",
-    "honeyDescription": "La douceur. Une touche délicate qui complète l’amande sans jamais la masquer."
-  },
-  "ritual": {
-    "artLabel": "Bol d’amlou garni d’amandes, accompagné de pain et d’un verre de thé à la menthe.",
-    "eyebrow": "VOTRE NOUVEAU RITUEL",
-    "title": "Le temps d’une",
-    "emphasis": "tartine.",
-    "description": "Du pain encore chaud. Un thé à la menthe. Une cuillère d’amlou. Il n’en faut pas plus pour être bien.",
-    "suggestion": "À partager avec des baghrir, à glisser dans un yaourt… ou à savourer juste comme ça.",
-    "cta": "Trouver mon bocal",
-    "closingTitle": "Un petit bocal.",
-    "closingEmphasis": "Un grand voyage.",
-    "closingCta": "Inviter le Maroc à ma table"
+    "add": "Ajouter au panier"
   },
   "footer": {
     "whatsapp": "Nous contacter sur WhatsApp",
@@ -133,16 +103,12 @@
     "description": "Contactez AMLY sur WhatsApp pour toute question sur nos produits, vos commandes ou la livraison.",
     "start": "On vous",
     "end": "écoute.",
-    "direct": "Écrire sur WhatsApp",
     "heading": "Envoyez-nous un message",
     "submit": "Continuer sur WhatsApp",
     "note": "WhatsApp s’ouvrira avec votre message préparé. Vous pourrez le relire avant de l’envoyer.",
     "choose": "Choisissez un sujet",
     "optional": "facultatif",
     "faq": "FAQ",
-    "question": "Vous avez des questions ?",
-    "lead": "Nous avons",
-    "highlight": "les réponses.",
     "intro": "Retrouvez les réponses aux questions les plus fréquentes sur nos produits, vos commandes et la livraison.",
     "more": "Vous n’avez pas trouvé votre réponse ?",
     "write": "Écrivez-nous sur WhatsApp",
@@ -187,7 +153,7 @@
     "items": [
       [
         "Quels sont les ingrédients de votre amlou ?",
-        "Notre amlou est préparé à partir d’amandes grillées, d’huile d’argan alimentaire et de miel."
+        "Notre amlou est préparé à partir d’amandes grillées, d’huile d’argan alimentaire et de miel d’eucalyptus."
       ],
       [
         "Comment passer une commande ?",
@@ -211,7 +177,7 @@
       ],
       [
         "Comment conserver mon amlou ?",
-        "Refermez soigneusement le bocal après chaque utilisation et respectez les indications de conservation figurant sur l’étiquette."
+        "Mélangez bien l’amlou avant chaque utilisation. Refermez soigneusement le bocal après usage et respectez les indications de conservation figurant sur l’étiquette."
       ],
       [
         "Proposez-vous des commandes en gros ?",

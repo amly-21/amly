@@ -1,4 +1,5 @@
 "use client";
+import { productText } from "../i18n/product-text";
 import Image from "next/image";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { formatPrice, formatWeight } from "../i18n/locale";
@@ -49,7 +50,7 @@ function Title({ children, note }) {
 }
 function Pick({ product, add }) {
   const { locale, t } = useLanguage();
-  const title = locale === "ar" ? product.titleAr : product.titleFr;
+  const title = productText(product, locale);
   const v =
     product.variants.find((item) => item.stock > 0) ?? product.variants[0];
   const href =
@@ -58,7 +59,7 @@ function Pick({ product, add }) {
   return (
     <article className="home-pick">
       <ActionLink href={href} className="home-cover" aria-label={title}>
-        {image && <ProductPhoto image={image} suffix={locale === "ar" ? "Ar" : "Fr"} />}
+        {image && <ProductPhoto image={image} />}
       </ActionLink>
       <FavoriteButton product={product} title={title} />
       <div className="home-info">
@@ -67,7 +68,7 @@ function Pick({ product, add }) {
         </h3>
         {v && (
           <>
-            <strong>{money(locale, t, v.price)}</strong>
+            <strong>{formatPrice(locale, v.price, t.catalog.currency)}</strong>
             <bdi>{formatWeight(locale, v.grams, v.sizeUnit)}</bdi>
           </>
         )}
@@ -83,19 +84,11 @@ function Pick({ product, add }) {
     </article>
   );
 }
-function money(locale, t, price) {
-  return formatPrice(locale, price).replace(
-    t.film.packaging.currency,
-    t.catalog.currency,
-  );
-}
 export default function HomePage({ products, add, retry, loading }) {
   const { locale, t } = useLanguage();
   const c = t.home;
   const items = products ?? [];
-  const picks = [...items]
-    .sort((a, b) => Number(b.featured) - Number(a.featured))
-    .slice(0, 4);
+  const picks = items.slice(0, 4);
   return (
     <div className="home-store">
       <section className="home-intro">
@@ -116,9 +109,9 @@ export default function HomePage({ products, add, retry, loading }) {
           </div>
         </div>
         <Image
-          src="/images/home-0.webp"
-          width={800}
-          height={600}
+          src="/images/almond-amlou.webp"
+          width={920}
+          height={681}
           alt=""
           preload
           sizes="(max-width:760px) 92vw,46vw"
@@ -190,7 +183,11 @@ export default function HomePage({ products, add, retry, loading }) {
           <p role="status">
             {t.catalog.loadError}{" "}
             <button onClick={retry} disabled={loading}>
-              {loading ? <Spinner label={t.catalog.loading} /> : t.catalog.retry}
+              {loading ? (
+                <Spinner label={t.catalog.loading} />
+              ) : (
+                t.catalog.retry
+              )}
             </button>
           </p>
         ) : !items.length ? (
@@ -221,9 +218,9 @@ export default function HomePage({ products, add, retry, loading }) {
       </section>
       <section id="fabrication" className="preparation">
         <Image
-          src="/images/almond-mill.webp"
-          width={2172}
-          height={724}
+          src="/images/amlou-grinding.webp"
+          width={1750}
+          height={566}
           sizes="(max-width:760px) 180vw, 92vw"
           alt=""
         />
