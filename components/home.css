@@ -14,8 +14,8 @@
   font-size: 16px;
   gap: clamp(22px, 4vw, 65px);
 }
-.home-nav .brand-badge {
-  width: 90px;
+.nav.home-nav .brand-badge {
+  width: 64px;
 }
 .home-nav .language-switcher {
   border-inline-start: 1px solid var(--brown);
@@ -330,8 +330,8 @@
     height: 72px;
     padding-inline: 4%;
   }
-  .home-nav .brand-badge {
-    width: 66px;
+  .nav.home-nav .brand-badge {
+    width: 52px;
   }
   .home-nav .nav-actions {
     gap: 9px;
