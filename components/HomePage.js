@@ -218,11 +218,11 @@ export default function HomePage({ products, add, retry, loading }) {
       </section>
       <section id="fabrication" className="preparation">
         <Image
-          src="/images/amlou-grinding.webp"
-          width={1750}
-          height={566}
-          sizes="(max-width:760px) 180vw, 92vw"
-          alt=""
+          src="/images/amlou-mill-banner.png"
+          width={1777}
+          height={587}
+          sizes="(max-width: 760px) 180vw, 92vw"
+          alt={c.millAlt}
         />
         <div>
           <span>{c.preparation}</span>

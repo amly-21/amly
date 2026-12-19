@@ -522,59 +522,71 @@
 .preparation {
   display: grid;
   align-items: center;
-  isolation: isolate;
-  background: #351402;
-  color: #fff2dc;
-}
-.preparation > img,
-.preparation > div {
-  grid-area: 1/1;
+  background: #301409;
+  color: #efad4b;
 }
 .preparation > img {
-  /* Keep the mill and almond illustration, with live translations over the printed copy. */
-  mask-image: linear-gradient(to right, black 48%, transparent 52%, transparent 88.3%, black 89.6%);
+  grid-area: 1 / 1;
   width: 100%;
   height: auto;
-  z-index: -1;
-}
-.preparation:dir(ltr) > img {
-  transform: scaleX(-1);
+  /* Show only the mill and almond branch around the translated text. */
+  mask-image: linear-gradient(to right, black 51%, transparent 56%, transparent 89.5%, black 90.7%);
 }
 .preparation > div {
-  width: 37%;
-  margin-inline-start: 12%;
-  padding-block: 2cqw;
+  grid-area: 1 / 1;
+  margin: 2cqw 11% 3.5cqw 55%;
+  position: relative;
+  font: 400 max(14px, 1.48cqw)/1.45 var(--serif);
 }
 .preparation span {
-  display: block;
-  font-size: 2.3cqw;
-  color: #ffba3d;
-  font-weight: 600;
+  font-size: 1.3em;
 }
 .preparation h2 {
-  font-size: 4.2cqw;
-  line-height: 1.35;
-  margin: 0.6cqw 0 1.45cqw;
+  font-size: 3cqw;
+  line-height: 1.18;
+  margin-top: .65cqw;
+  color: #ffe6c6;
+  text-wrap: balance;
 }
-.preparation h2:after {
+.preparation h2::after {
   content: "";
   display: block;
-  background: #f0aa2f;
-  width: 75%;
+  width: 55%;
   height: 2px;
-  margin-top: 1.85cqw;
+  background: #efad4b;
+  margin-block: 1.6cqw;
 }
-.preparation p {
-  font-size: 1.77cqw;
-  line-height: 1.6;
+.preparation:dir(rtl) > div {
+  font-size: 2.19cqw;
+  line-height: 1.35;
 }
-.preparation:dir(ltr) h2 {
-  font-size: 2.95cqw;
-}
-.preparation:dir(ltr) p {
-  font-size: 1.5cqw;
+.preparation:dir(rtl) h2 {
+  font-size: 4.65cqw;
+  font-weight: 700;
 }
 @media (max-width: 760px) {
+  .preparation > img {
+    grid-area: auto;
+    height: 63cqw;
+    object-fit: cover;
+    object-position: left;
+    mask-image: linear-gradient(black 78%, transparent);
+  }
+  .preparation > div,
+  .preparation:dir(rtl) > div {
+    grid-area: auto;
+    margin: 0 6% 26px;
+    text-align: center;
+    font-size: 18px;
+  }
+  .preparation h2,
+  .preparation:dir(rtl) h2 {
+    font-size: clamp(26px, 7.6cqw, 36px);
+  }
+  .preparation h2::after {
+    margin: 14px auto;
+    width: 40%;
+  }
   .pairings,
   .preparation {
     border-radius: 16px;
@@ -609,37 +621,6 @@
   .pairings-copy a {
     gap: 10px;
     min-height: 44px;
-  }
-  .preparation > img,
-  .preparation > div {
-    grid-area: auto;
-  }
-  .preparation > img {
-    height: 64cqw;
-    object-position: left;
-    mask-image: linear-gradient(black 75%, transparent);
-  }
-  .preparation > div {
-    width: auto;
-    margin: 0;
-    text-align: center;
-    padding: 0 6% 24px;
-  }
-  .preparation span {
-    font-size: 17px;
-  }
-  .preparation h2,
-  .preparation:dir(ltr) h2 {
-    font-size: clamp(24px, 7.5cqw, 36px);
-    margin: 5px 0 12px;
-  }
-  .preparation h2:after {
-    margin: 12px auto 0;
-    width: 60%;
-  }
-  .preparation p,
-  .preparation:dir(ltr) p {
-    font-size: 16px;
   }
   .home-types a {
     aspect-ratio: 1;
